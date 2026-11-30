@@ -53,7 +53,7 @@ interface Props {
   onNavigate?: (tab: "aggregation" | "sources", filterStatus?: string) => void;
 }
 
-type Preset = "today" | "week" | "month" | "custom";
+type Preset = "all" | "today" | "week" | "month" | "custom";
 type Period = "day" | "week" | "month";
 type DashboardMode = "overview" | "aggregation" | "cleaning" | "enrichment" | "attributes";
 
@@ -93,11 +93,11 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
   const isAdmin = loggedInUser?.role === "admin";
 
   const [activeMode, setActiveMode] = useState<DashboardMode>("overview");
-  const [preset, setPreset] = useState<Preset>("month");
+  const [preset, setPreset] = useState<Preset>("all");
   const [period] = useState<Period>("week");
   const [dateField] = useState<DateField>("created_at");
-  const [startDate, setStartDate] = useState<string>(toYMD(startOfMonth(new Date())));
-  const [endDate, setEndDate] = useState<string>(toYMD(new Date()));
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
   const [selectedUserId, setSelectedUserId] = useState<string>(
     () => localStorage.getItem("impersonated_user_id") || "all",
   );
@@ -173,7 +173,10 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
   const applyPreset = (p: Preset) => {
     setPreset(p);
     const now = new Date();
-    if (p === "today") {
+    if (p === "all") {
+      setStartDate("");
+      setEndDate("");
+    } else if (p === "today") {
       setStartDate(toYMD(now));
       setEndDate(toYMD(now));
     } else if (p === "week") {
@@ -194,18 +197,21 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
           ? undefined
           : activeMode;
       const baseParams = {
-        start_date: startDate,
-        end_date: endDate,
+        start_date: startDate || undefined,
+        end_date: endDate || undefined,
         date_field: dateField,
         mode: modeParam,
         user_id: uid,
       };
-      const prevRange = shiftRangeBack(startDate, endDate);
-      const prevParams = {
-        ...baseParams,
-        start_date: prevRange.start,
-        end_date: prevRange.end,
-      };
+      const prevRange =
+        startDate && endDate ? shiftRangeBack(startDate, endDate) : null;
+      const prevParams = prevRange
+        ? {
+            ...baseParams,
+            start_date: prevRange.start,
+            end_date: prevRange.end,
+          }
+        : null;
 
       const [
         curr,
@@ -224,9 +230,11 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
         projectId
           ? dashboardService.getProjectMetrics(projectId, baseParams)
           : dashboardService.getGlobalMetrics(baseParams),
-        projectId
-          ? dashboardService.getProjectMetrics(projectId, prevParams)
-          : dashboardService.getGlobalMetrics(prevParams),
+        prevParams
+          ? projectId
+            ? dashboardService.getProjectMetrics(projectId, prevParams)
+            : dashboardService.getGlobalMetrics(prevParams)
+          : Promise.resolve(null),
         qualityService.getScorecard({ project_id: projectId, profile, user_id: uid }),
         dashboardService.getTimeline({
           projectId,
@@ -318,8 +326,8 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
   const prevTotal = prevStats?.totalProducts ?? 0;
   const totalDelta = total - prevTotal;
 
-  const aggregated = (globalStats as any)?.aggregatedCount ?? globalStats?.publishedProducts ?? 0;
-  const enriched = (globalStats as any)?.enrichedCount ?? 0;
+  const aggregated = (globalStats as any)?.aggregatedProducts ?? (globalStats as any)?.aggregatedCount ?? globalStats?.publishedProducts ?? 0;
+  const enriched = (globalStats as any)?.enrichedProducts ?? (globalStats as any)?.enrichedCount ?? 0;
   const avgHealth = Math.round((globalStats?.catalogHealth ?? 0) * 10) / 10;
   const prevHealth = Math.round((prevStats?.catalogHealth ?? 0) * 10) / 10;
   const healthDeltaPp = Math.round((avgHealth - prevHealth) * 10) / 10;
@@ -381,7 +389,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
   const topBrands = brandFlow.slice(0, 5);
   const topBrandDonut = topBrands.map((b) => ({
     name: b.brand || "Unknown",
-    value: b.count || 0,
+    value: b.totalProducts ?? b.count ?? 0,
   }));
 
   return (
@@ -416,7 +424,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
           )}
 
           <div className="inline-flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
-            {(["today", "week", "month", "custom"] as Preset[]).map((p) => (
+            {(["all", "today", "week", "month", "custom"] as Preset[]).map((p) => (
               <button
                 key={p}
                 type="button"
@@ -427,7 +435,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                     : "text-slate-600 hover:bg-slate-50"
                 }`}
               >
-                {p}
+                {p === "all" ? "All Time" : p}
               </button>
             ))}
           </div>
@@ -793,13 +801,13 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                 <div className="h-44">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={timeline}>
-                      <XAxis dataKey="label" tick={{ fontSize: 10 }} />
-                      <YAxis tick={{ fontSize: 10 }} domain={[0, 100]} />
+                      <XAxis dataKey="period" tick={{ fontSize: 10 }} />
+                      <YAxis tick={{ fontSize: 10 }} />
                       <Tooltip />
                       <Area
                         type="monotone"
-                        dataKey="avg_quality"
-                        name="Quality %"
+                        dataKey="aggregatedProducts"
+                        name="Aggregated"
                         stroke="#10b981"
                         fill="#d1fae5"
                         strokeWidth={2}
@@ -823,19 +831,19 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                 <div className="h-44">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={timeline}>
-                      <XAxis dataKey="label" tick={{ fontSize: 10 }} />
+                      <XAxis dataKey="period" tick={{ fontSize: 10 }} />
                       <YAxis tick={{ fontSize: 10 }} />
                       <Tooltip />
                       <Line
                         type="monotone"
-                        dataKey="completed"
-                        name="Completed"
+                        dataKey="aggregatedProducts"
+                        name="Aggregated"
                         stroke="#4f46e5"
                         strokeWidth={2}
                       />
                       <Line
                         type="monotone"
-                        dataKey="total"
+                        dataKey="totalProducts"
                         name="Total"
                         stroke="#8b5cf6"
                         strokeWidth={2}
@@ -1023,26 +1031,29 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                 </p>
               ) : (
                 <div className="space-y-2.5">
-                  {topCategories.map((c: any) => (
+                  {topCategories.map((c: any) => {
+                    const catCount = c.totalProducts ?? c.count ?? 0;
+                    return (
                     <div key={c.category}>
                       <div className="flex justify-between text-xs mb-1">
                         <span className="text-slate-700 font-medium truncate max-w-[70%]">
                           {String(c.category).split(">").pop()?.trim()}
                         </span>
                         <span className="font-bold text-slate-900">
-                          {c.count}
+                          {catCount}
                         </span>
                       </div>
                       <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-indigo-500 rounded-full"
                           style={{
-                            width: `${total ? Math.min(100, Math.round((c.count / total) * 100)) : 0}%`,
+                            width: `${total ? Math.min(100, Math.round((catCount / total) * 100)) : 0}%`,
                           }}
                         />
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
