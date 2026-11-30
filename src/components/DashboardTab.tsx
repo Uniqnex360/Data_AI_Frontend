@@ -55,7 +55,7 @@ interface Props {
 
 type Preset = "all" | "today" | "week" | "month" | "custom";
 type Period = "day" | "week" | "month";
-type DashboardMode = "overview" | "discovery" | "aggregation" | "cleaning" | "enrichment" | "attributes";
+type DashboardMode = "overview" | "aggregation" | "cleaning" | "enrichment" | "attributes";
 
 const toYMD = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
@@ -193,7 +193,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
     try {
       const uid = isAdmin && selectedUserId !== "all" ? selectedUserId : undefined;
       const modeParam =
-        activeMode === "overview" || activeMode === "attributes" || activeMode === "discovery"
+        activeMode === "overview" || activeMode === "attributes"
           ? undefined
           : activeMode;
       const baseParams = {
@@ -474,7 +474,6 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
       <div className="border-b border-slate-200 flex items-center gap-2 overflow-x-auto">
         {[
           { id: "overview", label: "Overview", icon: BarChart3 },
-          { id: "discovery", label: "Discovery", icon: Database },
           { id: "aggregation", label: "Aggregation", icon: Layers },
           { id: "cleaning", label: "Cleansing", icon: ShieldCheck },
           { id: "enrichment", label: "Enrichment", icon: Sparkles },
