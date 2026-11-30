@@ -802,12 +802,12 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={timeline}>
                       <XAxis dataKey="period" tick={{ fontSize: 10 }} />
-                      <YAxis tick={{ fontSize: 10 }} />
+                      <YAxis tick={{ fontSize: 10 }} domain={[0, 100]} />
                       <Tooltip />
                       <Area
                         type="monotone"
-                        dataKey="aggregatedProducts"
-                        name="Aggregated"
+                        dataKey="avgQuality"
+                        name="Quality Score %"
                         stroke="#10b981"
                         fill="#d1fae5"
                         strokeWidth={2}

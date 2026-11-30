@@ -381,34 +381,40 @@ export function ReportViewer({ report, onBack }: Props) {
           )}
 
           {/* Data Quality Trend (Completeness vs Quality Score) */}
-          {activeTab === "quality" && monthlyTrend.length > 0 && (
+          {(activeTab === "quality" || activeTab === "overview") && (
             <div className="rounded-xl border border-slate-200 p-4 bg-white">
               <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider mb-3">
                 Data Quality Trend — Completeness vs. Quality Score
               </h4>
-              <div className="h-56">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={monthlyTrend}>
-                    <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                    <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-                    <Tooltip />
-                    <Line
-                      type="monotone"
-                      dataKey="completeness"
-                      name="Completeness %"
-                      stroke="#3b82f6"
-                      strokeWidth={2.5}
-                    />
-                    <Line
-                      type="monotone"
-                      dataKey="quality_score"
-                      name="Quality Score"
-                      stroke="#7c3aed"
-                      strokeWidth={2.5}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
+              {monthlyTrend.length === 0 ? (
+                <div className="py-10 text-center text-xs text-slate-400 bg-slate-50 rounded-xl">
+                  No historical trend points available for this filter.
+                </div>
+              ) : (
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={monthlyTrend}>
+                      <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+                      <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
+                      <Tooltip />
+                      <Line
+                        type="monotone"
+                        dataKey="completeness"
+                        name="Completeness %"
+                        stroke="#3b82f6"
+                        strokeWidth={2.5}
+                      />
+                      <Line
+                        type="monotone"
+                        dataKey="quality_score"
+                        name="Quality Score"
+                        stroke="#7c3aed"
+                        strokeWidth={2.5}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
             </div>
           )}
 
