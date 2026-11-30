@@ -57,6 +57,13 @@ type Preset = "all" | "today" | "week" | "month" | "custom";
 type Period = "day" | "week" | "month";
 type DashboardMode = "overview" | "aggregation" | "cleaning" | "enrichment" | "attributes";
 
+const formatChartDate = (val: string) => {
+  if (!val) return "";
+  const d = new Date(val);
+  if (Number.isNaN(d.getTime())) return val;
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+};
+
 const toYMD = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
     d.getDate(),
@@ -801,9 +808,9 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                 <div className="h-44">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={timeline}>
-                      <XAxis dataKey="period" tick={{ fontSize: 10 }} />
+                      <XAxis dataKey="period" tickFormatter={formatChartDate} tick={{ fontSize: 10 }} />
                       <YAxis tick={{ fontSize: 10 }} domain={[0, 100]} />
-                      <Tooltip />
+                      <Tooltip labelFormatter={formatChartDate} />
                       <Area
                         type="monotone"
                         dataKey="avgQuality"
@@ -831,9 +838,9 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                 <div className="h-44">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={timeline}>
-                      <XAxis dataKey="period" tick={{ fontSize: 10 }} />
+                      <XAxis dataKey="period" tickFormatter={formatChartDate} tick={{ fontSize: 10 }} />
                       <YAxis tick={{ fontSize: 10 }} />
-                      <Tooltip />
+                      <Tooltip labelFormatter={formatChartDate} />
                       <Line
                         type="monotone"
                         dataKey="aggregatedProducts"
