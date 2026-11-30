@@ -503,3 +503,206 @@ export interface PendingValidation {
   status: string;
   created_at: string | null;
 }
+
+// ==========================================
+// Data Quality & Product Readiness Engine
+// ==========================================
+
+export type FieldAssessmentStatus =
+  | 'COMPLETE'
+  | 'MISSING'
+  | 'INVALID'
+  | 'CONFLICT'
+  | 'UNVERIFIED'
+  | 'NOT_APPLICABLE'
+  | 'NOT_ASSESSED';
+
+export type ReadinessStatus =
+  | 'Ready'
+  | 'Almost Ready'
+  | 'Needs Improvement'
+  | 'Not Ready'
+  | 'BLOCKED';
+
+export interface DimensionBreakdown {
+  completeness: number;
+  validity: number;
+  accuracy_confidence: number;
+  consistency: number;
+  uniqueness: number;
+  coverage: {
+    completeness_assessed: boolean;
+    validity_assessed: boolean;
+    accuracy_assessed: boolean;
+    consistency_assessed: boolean;
+    uniqueness_assessed: boolean;
+    is_provisional: boolean;
+    renormalized: boolean;
+  };
+}
+
+export interface ReadinessBreakdownGroup {
+  group_name: string;
+  weight: number;
+  score: number;
+  passed_checks: number;
+  total_checks: number;
+  status: 'PASS' | 'FAIL' | 'PARTIAL' | 'N/A';
+}
+
+export interface ProductAttributeAssessment {
+  id?: string;
+  product_id: string;
+  attribute_name: string;
+  expected_value_type?: string;
+  extracted_value?: string | null;
+  field_status: FieldAssessmentStatus;
+  importance_weight: number;
+  source_url?: string | null;
+  source_confidence?: number | null;
+  validation_result?: string | null;
+  issue_type?: string | null;
+  severity?: 'critical' | 'high' | 'medium' | 'low' | null;
+  issue_reason?: string | null;
+  recommendation?: string | null;
+  auto_fix_eligible?: boolean;
+  potential_score_gain?: number;
+}
+
+export interface BeforeAfterField {
+  field_name: string;
+  before_value: string | null;
+  after_value: string | null;
+  stage: 'aggregation' | 'cleansing' | 'enrichment';
+}
+
+export interface ProductQualityAssessment {
+  id?: string;
+  product_id: string;
+  quality_score: number;
+  readiness_score: number;
+  readiness_profile: string;
+  quality_status: string;
+  readiness_status: ReadinessStatus;
+  is_blocked: boolean;
+  critical_blockers: string[];
+  dimension_scores: DimensionBreakdown;
+  readiness_breakdown: ReadinessBreakdownGroup[];
+  assessed_fields_count: number;
+  total_expected_fields: number;
+  not_assessed_count: number;
+  assessment_version: string;
+  profile_version: string;
+  assessed_at: string;
+  attribute_assessments: ProductAttributeAssessment[];
+  before_after?: BeforeAfterField[];
+}
+
+export interface QualityScorecardSummary {
+  avg_dqs: number;
+  avg_prs: number;
+  avg_completeness: number;
+  ready_count: number;
+  almost_ready_count: number;
+  needs_improvement_count: number;
+  not_ready_count: number;
+  blocked_count: number;
+  total_assessed: number;
+  dimensions: {
+    completeness: number;
+    validity: number;
+    accuracy_confidence: number;
+    consistency: number;
+    uniqueness: number;
+  };
+  scoring_weights: {
+    completeness: number;
+    validity: number;
+    accuracy_confidence: number;
+    consistency: number;
+    uniqueness: number;
+  };
+}
+
+export interface QualityRecommendationItem {
+  id: string;
+  field_name: string;
+  issue_type: string;
+  severity: 'critical' | 'high' | 'medium' | 'low';
+  affected_products: number;
+  expected_score_gain: number;
+  recommended_action: string;
+  is_critical_blocker: boolean;
+  sample_product_ids?: string[];
+}
+
+export interface JobMonitorItem {
+  id: string;
+  project_id: string;
+  project_name: string;
+  job_type: 'aggregation' | 'cleansing' | 'enrichment';
+  status: 'pending' | 'processing' | 'running' | 'completed' | 'failed';
+  total_products: number;
+  successful: number;
+  failed: number;
+  progress_percentage: number;
+  duration_seconds?: number | null;
+  current_product?: string | null;
+  error_message?: string | null;
+  started_at?: string | null;
+  completed_at?: string | null;
+}
+
+// ==========================================
+// Reports Module
+// ==========================================
+
+export type ReportType =
+  | 'brand_performance'
+  | 'monthly_intelligence'
+  | 'data_quality'
+  | 'category_performance'
+  | 'enrichment_impact'
+  | 'source_performance';
+
+export interface ReportFilterParams {
+  client?: string;
+  project_id?: string;
+  brand?: string;
+  category?: string;
+  start_date?: string;
+  end_date?: string;
+  period_label?: string;
+}
+
+export interface GeneratedReport {
+  id: string;
+  report_type: ReportType;
+  report_name: string;
+  client?: string | null;
+  project_id?: string | null;
+  project_name?: string | null;
+  brand?: string | null;
+  category?: string | null;
+  period_label: string;
+  start_date: string;
+  end_date: string;
+  format: 'PDF' | 'XLSX' | 'CSV';
+  generated_at: string;
+  generated_by?: string | null;
+  payload: Record<string, any>;
+}
+
+export interface ReportSchedule {
+  id: string;
+  report_type: ReportType;
+  frequency: 'weekly' | 'monthly';
+  day_of_week?: number | null;
+  day_of_month?: number | null;
+  recipients: string[];
+  filters: ReportFilterParams;
+  is_active: boolean;
+  last_run_at?: string | null;
+  next_run_at?: string | null;
+  created_at: string;
+}

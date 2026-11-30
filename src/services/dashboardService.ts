@@ -149,5 +149,86 @@ async getProjectsOverview(params?: {
       console.error("Failed to fetch users list:", error);
       return [];
     }
-  }
+  },
+
+  async getJobMonitoring(params?: {
+    project_id?: string;
+    status?: string;
+    limit?: number;
+    user_id?: string;
+  }) {
+    try {
+      const { data } = await api.get("/dashboard/jobs", { params });
+      return data || [];
+    } catch (error) {
+      console.error("Failed to fetch job monitoring:", error);
+      return [];
+    }
+  },
+
+  async retryJob(jobId: string) {
+    const { data } = await api.post(`/dashboard/jobs/${jobId}/retry`);
+    return data;
+  },
+
+  async getSourceIntelligence(params?: {
+    project_id?: string;
+    start_date?: string;
+    end_date?: string;
+    user_id?: string;
+  }) {
+    try {
+      const { data } = await api.get("/dashboard/source-intelligence", { params });
+      return data || { sources: [], identifiers: [] };
+    } catch (error) {
+      console.error("Failed to fetch source intelligence:", error);
+      return { sources: [], identifiers: [] };
+    }
+  },
+
+  async getPipelineConversion(params?: {
+    project_id?: string;
+    start_date?: string;
+    end_date?: string;
+    user_id?: string;
+  }) {
+    try {
+      const { data } = await api.get("/dashboard/pipeline-conversion", { params });
+      return data || null;
+    } catch (error) {
+      console.error("Failed to fetch pipeline conversion:", error);
+      return null;
+    }
+  },
+
+  async getEnrichmentCleansingOverview(params?: {
+    project_id?: string;
+    user_id?: string;
+  }) {
+    try {
+      const { data } = await api.get("/dashboard/enrichment-cleansing-overview", {
+        params,
+      });
+      return (
+        data || {
+          ai_enrichment: {
+            attributes_enriched: 0,
+            missing_attributes_filled: 0,
+            descriptions_enhanced: 0,
+            categories_assigned: 0,
+            enrichment_success_rate: 0,
+          },
+          cleansing_dedup: {
+            duplicates_detected: 0,
+            duplicates_removed: 0,
+            standardized_records: 0,
+            data_issues_resolved: 0,
+          },
+        }
+      );
+    } catch (error) {
+      console.error("Failed to fetch enrichment/cleansing overview:", error);
+      return null;
+    }
+  },
 };

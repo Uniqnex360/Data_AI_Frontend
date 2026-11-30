@@ -15,8 +15,9 @@ import { downloadService } from "../services/downloadService.ts";
 import { PendingValidation, Product } from "../types/business-rules.types.ts";
 import { pdfService } from "../services/pdfService.ts";
 import { notify } from "../lib/notifications.ts";
+import { ProductQualityReadinessPanel } from "./ProductQualityReadinessPanel.tsx";
 
-type TabKey = "description" | "attributes" | "media" | "documents";
+type TabKey = "description" | "attributes" | "media" | "documents" | "quality";
 
 interface Props {
   product: Product;
@@ -91,6 +92,7 @@ export function ProductDetailDrawer({ product, onClose, loading }: Props) {
     { id: "attributes", label: "Attributes" },
     { id: "media", label: "Images/Videos" },
     { id: "documents", label: "Documents" },
+    { id: "quality", label: "Quality & Readiness" },
   ];
 
   const getImages = (): {
@@ -769,6 +771,9 @@ export function ProductDetailDrawer({ product, onClose, loading }: Props) {
                 </div>
               )}
             </div>
+          )}
+          {activeTab === "quality" && (
+            <ProductQualityReadinessPanel productId={product.id} />
           )}
         </div>
       </div>

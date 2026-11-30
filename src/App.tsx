@@ -94,7 +94,7 @@ const tabs: Tab[] = [
   },
   {
     id: "reporting",
-    label: "Reporting",
+    label: "Reports",
     icon: BarChart3,
     component: ReportingTab,
     roles: ["admin", "user", "viewer"],

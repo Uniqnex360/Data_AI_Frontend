@@ -1,6 +1,7 @@
 import { ChevronLeft, Loader2 } from "lucide-react";
 import type { Product } from "../types/database.types";
 import type { AggregatedAttribute } from "../types/business-rules.types";
+import { ProductQualityReadinessPanel } from "./ProductQualityReadinessPanel";
 
 interface ProductAttributesPageProps {
   product: Product;
@@ -56,6 +57,13 @@ export default function ProductAttributesPage({
           ))}
         </div>
       )}
+
+      <div className="pt-6 border-t border-slate-200">
+        <h3 className="text-lg font-bold text-slate-900 mb-4">
+          Quality &amp; Readiness Report
+        </h3>
+        <ProductQualityReadinessPanel productId={product.id} />
+      </div>
     </div>
   );
 }
