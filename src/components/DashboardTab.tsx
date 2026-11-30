@@ -633,17 +633,19 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
             <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-500">
-                  Total Brands
+                  Identifier Match Rate
                 </span>
-                <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                  <Tag className="w-4 h-4" />
+                <div className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
+                  <Database className="w-4 h-4" />
                 </div>
               </div>
               <div className="text-2xl font-extrabold text-slate-900 mt-2">
-                {totalBrands.toLocaleString()}
+                {sourceIntel.identifiers.length > 0
+                  ? `${Math.max(...sourceIntel.identifiers.map((i) => i.match_rate))}%`
+                  : "0%"}
               </div>
               <div className="text-[11px] font-semibold text-slate-500 mt-1">
-                {categoryFlow.length} categories
+                {totalBrands.toLocaleString()} brands • {categoryFlow.length} categories
               </div>
             </div>
 
@@ -673,9 +675,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                   <h3 className="text-sm font-bold text-slate-900">
                     Product Data Processing Pipeline
                   </h3>
-                  <span className="text-[11px] text-slate-400">
-                    Live stage throughput
-                  </span>
+                 
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                   {stages.map((st, idx) => (
@@ -855,31 +855,31 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
             </div>
           </div>
 
-          {/* 3-Column Intelligence Row: Source & Identifier + DQS Scorecard + Product Readiness */}
+          {/* 3-Column Mockup Row: Product Data by Source + Identifier Intelligence + AI Enrichment Overview */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {/* Source & Identifier Intelligence */}
+            {/* 1. Product Data by Source */}
             <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
               <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <Database className="w-4 h-4 text-indigo-600" />
-                Product Data by Source &amp; Identifiers
+                Product Data by Source
               </h3>
               {sourceIntel.sources.length === 0 ? (
-                <p className="text-xs text-slate-400 py-6 text-center">
+                <p className="text-xs text-slate-400 py-8 text-center">
                   No source records yet.
                 </p>
               ) : (
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {sourceIntel.sources.slice(0, 4).map((s) => (
                     <div key={s.source_type}>
                       <div className="flex justify-between text-xs mb-1">
                         <span className="capitalize text-slate-700 font-medium">
-                          {s.source_type}
+                          {s.source_type.replace(/_/g, " ")}
                         </span>
                         <span className="font-bold text-slate-900">
                           {s.count} ({s.share_pct}%)
                         </span>
                       </div>
-                      <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-indigo-600 rounded-full"
                           style={{ width: `${Math.min(100, s.share_pct)}%` }}
@@ -889,24 +889,93 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                   ))}
                 </div>
               )}
-              {sourceIntel.identifiers.length > 0 && (
-                <div className="pt-3 border-t border-slate-100 grid grid-cols-3 gap-2">
+            </div>
+
+            {/* 2. Identifier Intelligence */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <Tag className="w-4 h-4 text-emerald-600" />
+                Identifier Intelligence
+              </h3>
+              {sourceIntel.identifiers.length === 0 ? (
+                <p className="text-xs text-slate-400 py-8 text-center">
+                  No identifier telemetry yet.
+                </p>
+              ) : (
+                <div className="space-y-3.5">
                   {sourceIntel.identifiers.map((id) => (
-                    <div
-                      key={id.name}
-                      className="rounded-xl bg-slate-50 border border-slate-200 p-2 text-center"
-                    >
-                      <div className="text-[10px] font-bold text-slate-500">
-                        {id.name}
+                    <div key={id.name} className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-slate-700">
+                          {id.name}
+                        </span>
+                        <span className="text-slate-500">
+                          <strong className="text-slate-900 mr-2">
+                            {id.count.toLocaleString()}
+                          </strong>
+                          <span className="text-emerald-600 font-bold">
+                            {id.match_rate}%
+                          </span>
+                        </span>
                       </div>
-                      <div className="text-xs font-extrabold text-slate-900 mt-0.5">
-                        {id.match_rate}%
+                      <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-emerald-500 rounded-full"
+                          style={{ width: `${Math.min(100, id.match_rate)}%` }}
+                        />
                       </div>
                     </div>
                   ))}
                 </div>
               )}
             </div>
+
+            {/* 3. AI Enrichment Overview */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-purple-600" />
+                  AI Enrichment Overview
+                </h3>
+                <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[11px] font-bold">
+                  {enrichmentCleansing?.ai_enrichment.enrichment_success_rate ?? 0}%
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {[
+                  {
+                    label: "Attributes Enriched",
+                    value: enrichmentCleansing?.ai_enrichment.attributes_enriched ?? 0,
+                  },
+                  {
+                    label: "Missing Filled",
+                    value: enrichmentCleansing?.ai_enrichment.missing_attributes_filled ?? 0,
+                  },
+                  {
+                    label: "Descriptions Enhanced",
+                    value: enrichmentCleansing?.ai_enrichment.descriptions_enhanced ?? 0,
+                  },
+                  {
+                    label: "Categories Assigned",
+                    value: enrichmentCleansing?.ai_enrichment.categories_assigned ?? 0,
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5"
+                  >
+                    <div className="text-[10px] text-slate-500">{item.label}</div>
+                    <div className="text-base font-extrabold text-slate-900 mt-0.5">
+                      {item.value.toLocaleString()}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 3-Column Quality & Cleansing Row: DQS Scorecard + Product Readiness + Data Cleansing & Deduplication */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
             {/* Data Quality Scorecard */}
             <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
@@ -1004,6 +1073,43 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                   </span>
                   <span className="font-bold">{scorecard?.blocked_count ?? 0}</span>
                 </div>
+              </div>
+            </div>
+            {/* Data Cleansing & Deduplication */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-indigo-600" />
+                Data Cleansing &amp; Deduplication
+              </h3>
+              <div className="space-y-2.5 text-xs">
+                {[
+                  {
+                    label: "Duplicates Detected",
+                    value: enrichmentCleansing?.cleansing_dedup.duplicates_detected ?? 0,
+                  },
+                  {
+                    label: "Duplicates Removed",
+                    value: enrichmentCleansing?.cleansing_dedup.duplicates_removed ?? 0,
+                  },
+                  {
+                    label: "Standardized Records",
+                    value: enrichmentCleansing?.cleansing_dedup.standardized_records ?? 0,
+                  },
+                  {
+                    label: "Data Issues Resolved",
+                    value: enrichmentCleansing?.cleansing_dedup.data_issues_resolved ?? 0,
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200"
+                  >
+                    <span className="text-slate-600 font-medium">{item.label}</span>
+                    <span className="font-extrabold text-slate-900">
+                      {item.value.toLocaleString()}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -1117,88 +1223,6 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                   </div>
                 </div>
               )}
-            </div>
-          </div>
-
-          {/* AI Enrichment Overview + Data Cleansing & Deduplication */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-600" />
-                  AI Enrichment Overview
-                </h3>
-                <span className="px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[11px] font-bold">
-                  Success Rate: {enrichmentCleansing?.ai_enrichment.enrichment_success_rate ?? 0}%
-                </span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[
-                  {
-                    label: "Attributes Enriched",
-                    value: enrichmentCleansing?.ai_enrichment.attributes_enriched ?? 0,
-                  },
-                  {
-                    label: "Missing Filled",
-                    value: enrichmentCleansing?.ai_enrichment.missing_attributes_filled ?? 0,
-                  },
-                  {
-                    label: "Descriptions Enhanced",
-                    value: enrichmentCleansing?.ai_enrichment.descriptions_enhanced ?? 0,
-                  },
-                  {
-                    label: "Categories Assigned",
-                    value: enrichmentCleansing?.ai_enrichment.categories_assigned ?? 0,
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.label}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
-                  >
-                    <div className="text-[11px] text-slate-500">{item.label}</div>
-                    <div className="text-lg font-extrabold text-slate-900 mt-1">
-                      {item.value.toLocaleString()}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
-              <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-indigo-600" />
-                Data Cleansing &amp; Deduplication
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {[
-                  {
-                    label: "Duplicates Detected",
-                    value: enrichmentCleansing?.cleansing_dedup.duplicates_detected ?? 0,
-                  },
-                  {
-                    label: "Duplicates Removed",
-                    value: enrichmentCleansing?.cleansing_dedup.duplicates_removed ?? 0,
-                  },
-                  {
-                    label: "Standardized Records",
-                    value: enrichmentCleansing?.cleansing_dedup.standardized_records ?? 0,
-                  },
-                  {
-                    label: "Issues Resolved",
-                    value: enrichmentCleansing?.cleansing_dedup.data_issues_resolved ?? 0,
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.label}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-3"
-                  >
-                    <div className="text-[11px] text-slate-500">{item.label}</div>
-                    <div className="text-lg font-extrabold text-slate-900 mt-1">
-                      {item.value.toLocaleString()}
-                    </div>
-                  </div>
-                ))}
-              </div>
             </div>
           </div>
 
