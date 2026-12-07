@@ -20,6 +20,7 @@ import {
   Tag,
   Wrench,
   XCircle,
+  ChevronRight,
 } from "lucide-react";
 import {
   Area,
@@ -37,6 +38,7 @@ import {
 import { dashboardService, type DateField } from "../services/dashboardService";
 import { qualityService } from "../services/qualityService";
 import { productService } from "../services/productService";
+import api from "../services/api";
 import ProjectsOverviewTab from "./ProjectsOverviewTab.tsx";
 import { useAuth } from "../context/AuthContext.tsx";
 import {
@@ -169,6 +171,25 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
 
   // View All modal
   const [viewAllType, setViewAllType] = useState<"brands" | "categories" | null>(null);
+  const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
+  const [brandProducts, setBrandProducts] = useState<any[]>([]);
+  const [brandProductsLoading, setBrandProductsLoading] = useState(false);
+
+  const handleBrandClick = async (brandName: string) => {
+    setSelectedBrand(brandName);
+    setBrandProductsLoading(true);
+    try {
+      const res = await api.get("/products", {
+        params: { brand_name: brandName, limit: 100 },
+      });
+      const items = Array.isArray(res.data) ? res.data : res.data?.items ?? [];
+      setBrandProducts(items);
+    } catch {
+      setBrandProducts([]);
+    } finally {
+      setBrandProductsLoading(false);
+    }
+  };
   const [listSearch, setListSearch] = useState("");
 
   useEffect(() => {
@@ -563,7 +584,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
             <div
               onClick={() => onNavigate?.("aggregation", "all")}
-              className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm cursor-pointer hover:border-indigo-300 transition-colors"
+              className="bg-gradient-to-br from-blue-50/80 to-white rounded-2xl border border-blue-100 p-4 shadow-sm cursor-pointer hover:border-blue-300 transition-colors"
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-500">
@@ -583,7 +604,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
 
             <div
               onClick={() => onNavigate?.("aggregation", "completed")}
-              className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm cursor-pointer hover:border-indigo-300 transition-colors"
+              className="bg-gradient-to-br from-emerald-50/80 to-white rounded-2xl border border-emerald-100 p-4 shadow-sm cursor-pointer hover:border-emerald-300 transition-colors"
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-500">
@@ -601,7 +622,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div className="bg-gradient-to-br from-purple-50/80 to-white rounded-2xl border border-purple-100 p-4 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-500">
                   Products Enriched
@@ -618,7 +639,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div className="bg-gradient-to-br from-green-50/80 to-white rounded-2xl border border-green-100 p-4 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-500">
                   Data Quality Score
@@ -637,7 +658,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div className="bg-gradient-to-br from-indigo-50/80 to-white rounded-2xl border border-indigo-100 p-4 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-500">
                   Identifier Match Rate
@@ -656,7 +677,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div className="bg-gradient-to-br from-violet-50/80 to-white rounded-2xl border border-violet-100 p-4 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-slate-500">
                   Ready for Publishing
@@ -685,10 +706,20 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                  
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-                  {stages.map((st, idx) => (
+                  {stages.map((st, idx) => {
+                    const stageThemes = [
+                      { box: "border-slate-200 from-slate-50 to-white", pct: "text-slate-600" },
+                      { box: "border-blue-100 from-blue-50/80 to-white", pct: "text-blue-600" },
+                      { box: "border-purple-100 from-purple-50/80 to-white", pct: "text-purple-600" },
+                      { box: "border-violet-100 from-violet-50/80 to-white", pct: "text-violet-600" },
+                      { box: "border-fuchsia-100 from-fuchsia-50/80 to-white", pct: "text-fuchsia-600" },
+                      { box: "border-emerald-100 from-emerald-50/80 to-white", pct: "text-emerald-600" },
+                    ];
+                    const theme = stageThemes[idx % stageThemes.length];
+                    return (
                     <div
                       key={st.stage}
-                      className="rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50/70 to-white p-3 text-center relative"
+                      className={`rounded-xl border ${theme.box} bg-gradient-to-br p-3 text-center relative`}
                     >
                       <div className="text-[11px] font-semibold text-slate-600">
                         {st.stage}
@@ -696,14 +727,14 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                       <div className="text-lg font-extrabold text-slate-900 mt-1">
                         {st.count.toLocaleString()}
                       </div>
-                      <div className="text-[10px] font-semibold text-indigo-600">
+                      <div className={`text-[10px] font-semibold ${theme.pct}`}>
                         {total ? `${Math.round((st.count / total) * 100)}%` : "0%"}
                       </div>
                       {idx < stages.length - 1 && (
                         <ArrowRight className="hidden sm:block w-3.5 h-3.5 text-indigo-300 absolute -right-2.5 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full" />
                       )}
                     </div>
-                  ))}
+                  );})}
                 </div>
               </div>
 
@@ -732,7 +763,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                     </div>
                     <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-indigo-600 rounded-full"
+                        className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"
                         style={{ width: `${Math.min(100, c.pct)}%` }}
                       />
                     </div>
@@ -927,7 +958,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                       </div>
                       <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-emerald-500 rounded-full"
+                          className="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full"
                           style={{ width: `${Math.min(100, id.match_rate)}%` }}
                         />
                       </div>
@@ -944,7 +975,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                   <Sparkles className="w-4 h-4 text-purple-600" />
                   AI Enrichment Overview
                 </h3>
-                <span className="px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 text-[11px] font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-[11px] font-bold shadow-sm">
                   {enrichmentCleansing?.ai_enrichment.enrichment_success_rate ?? 0}%
                 </span>
               </div>
@@ -969,7 +1000,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                 ].map((item) => (
                   <div
                     key={item.label}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5"
+                    className="rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50/70 to-purple-50/70 p-2.5"
                   >
                     <div className="text-[10px] text-slate-500">{item.label}</div>
                     <div className="text-base font-extrabold text-slate-900 mt-0.5">
@@ -1214,18 +1245,26 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
-                  <div className="space-y-2 text-xs">
+                  <div className="space-y-1.5 text-xs">
                     {topBrandDonut.map((b, i) => (
-                      <div key={b.name} className="flex items-center justify-between">
-                        <span className="flex items-center gap-1.5 text-slate-600 truncate max-w-[120px]">
+                      <button
+                        type="button"
+                        key={b.name}
+                        onClick={() => handleBrandClick(b.name)}
+                        className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-indigo-50/70 transition-colors text-left group"
+                      >
+                        <span className="flex items-center gap-1.5 text-slate-600 group-hover:text-indigo-700 truncate max-w-[115px]">
                           <span
                             className="w-2.5 h-2.5 rounded-full shrink-0"
                             style={{ backgroundColor: BRAND_COLORS[i % BRAND_COLORS.length] }}
                           />
                           {b.name}
                         </span>
-                        <span className="font-bold text-slate-900">{b.value}</span>
-                      </div>
+                        <span className="flex items-center gap-1 font-bold text-slate-900">
+                          {b.value}
+                          <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600" />
+                        </span>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -1397,19 +1436,101 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                     ?.toLowerCase()
                     .includes(listSearch.toLowerCase()),
                 )
-                .map((r: any, i: number) => (
-                  <div
-                    key={i}
-                    className="p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs"
-                  >
-                    <span className="font-semibold text-slate-800">
-                      {viewAllType === "brands" ? r.brand : r.category}
-                    </span>
-                    <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold">
-                      {r.count}
-                    </span>
-                  </div>
-                ))}
+                .map((r: any, i: number) => {
+                  const label = viewAllType === "brands" ? r.brand : r.category;
+                  const isBrand = viewAllType === "brands";
+                  return (
+                    <div
+                      key={i}
+                      onClick={() => {
+                        if (isBrand && label) {
+                          setViewAllType(null);
+                          handleBrandClick(label);
+                        }
+                      }}
+                      className={`p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs ${
+                        isBrand ? "cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors" : ""
+                      }`}
+                    >
+                      <span className="font-semibold text-slate-800">{label}</span>
+                      <span className="flex items-center gap-1.5">
+                        <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold">
+                          {r.count}
+                        </span>
+                        {isBrand && <ChevronRight className="w-4 h-4 text-slate-400" />}
+                      </span>
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Brand Products Drill-down Modal */}
+      {selectedBrand && (
+        <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[80vh] flex flex-col shadow-2xl">
+            <div className="p-4 border-b border-slate-200 flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">
+                  {selectedBrand} — Products
+                </h3>
+                <p className="text-xs text-slate-500">
+                  {brandProductsLoading ? "Loading..." : `${brandProducts.length} product(s)`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedBrand(null)}
+                className="p-1 rounded-lg hover:bg-slate-100"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4">
+              {brandProductsLoading ? (
+                <div className="py-10 text-center text-xs text-slate-400">
+                  Loading products...
+                </div>
+              ) : brandProducts.length === 0 ? (
+                <div className="py-10 text-center text-xs text-slate-400">
+                  No products found for {selectedBrand}.
+                </div>
+              ) : (
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                    <tr>
+                      <th className="py-2 px-3">Product Name</th>
+                      <th className="py-2 px-3">SKU / MPN</th>
+                      <th className="py-2 px-3">Category</th>
+                      <th className="py-2 px-3">Completeness</th>
+                      <th className="py-2 px-3">Quality</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {brandProducts.map((p: any) => (
+                      <tr key={p.id} className="hover:bg-slate-50">
+                        <td className="py-2 px-3 font-semibold text-slate-800">
+                          {p.product_name || p.name || p.title || "—"}
+                        </td>
+                        <td className="py-2 px-3 text-slate-600">
+                          {p.sku || p.mpn || p.product_code || "—"}
+                        </td>
+                        <td className="py-2 px-3 text-slate-600">
+                          {p.taxonomy || p.category_1 || "—"}
+                        </td>
+                        <td className="py-2 px-3 font-semibold text-indigo-600">
+                          {p.completeness_score != null ? `${Math.round(p.completeness_score)}%` : "—"}
+                        </td>
+                        <td className="py-2 px-3 font-semibold text-emerald-600">
+                          {p.data_quality_score != null ? `${Math.round(p.data_quality_score)}%` : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
           </div>
         </div>

@@ -243,7 +243,7 @@ useEffect(() => {
         <nav
           className={`${
             sidebarCollapsed ? "w-16" : "w-48"
-          } bg-white border-r border-slate-200 shrink-0 hidden md:flex md:flex-col transition-all duration-300 relative`}
+          } bg-gradient-to-b from-white via-indigo-50/25 to-purple-50/35 border-r border-indigo-100/80 shrink-0 hidden md:flex md:flex-col transition-all duration-300 relative`}
         >
           <button
             onClick={() => setSidebarCollapsed((s) => !s)}
@@ -277,14 +277,14 @@ useEffect(() => {
                   title={sidebarCollapsed ? tab.label : undefined}
                   className={`
                     flex items-center ${sidebarCollapsed ? "justify-center" : "gap-2.5"} 
-                    w-full px-3 py-2 text-sm font-medium rounded-lg transition-all mb-1
+                    w-full px-3 py-2 text-sm font-medium rounded-xl transition-all mb-1
                     ${isActive
-                      ? "bg-blue-50 text-blue-700 border-l-4 border-blue-600"
-                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900 border-l-4 border-transparent"
+                      ? "bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25"
+                      : "text-slate-600 hover:bg-indigo-50/70 hover:text-indigo-900"
                     }
                   `}
                 >
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-blue-600" : "text-slate-400"}`} />
+                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-white" : "text-slate-400"}`} />
                   {!sidebarCollapsed && (
                     <span className="text-left leading-tight">
                       {tab.label.split(" ").length > 2 ? (
@@ -304,7 +304,7 @@ useEffect(() => {
           </div>
         </nav>
 
-        <main className="flex-1 overflow-y-auto bg-slate-50 p-2">
+        <main className="flex-1 overflow-y-auto bg-gradient-to-br from-slate-50 via-indigo-50/30 to-purple-50/30 p-2">
           {ActiveComponent && (
             <ActiveComponent
               key={`${activeTab}-${selectedProject ?? "none"}-${resetKey}-${selectedUserId}`}
