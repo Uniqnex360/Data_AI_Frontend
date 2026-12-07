@@ -38,7 +38,7 @@ import {
 import { dashboardService, type DateField } from "../services/dashboardService";
 import { qualityService } from "../services/qualityService";
 import { productService } from "../services/productService";
-import api from "../services/api";
+import api from "../lib/api";
 import ProjectsOverviewTab from "./ProjectsOverviewTab.tsx";
 import { useAuth } from "../context/AuthContext.tsx";
 import {
