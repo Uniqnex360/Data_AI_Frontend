@@ -278,7 +278,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
         dashboardService.getPipelineConversion({
           project_id: projectId,
           user_id: uid,
-          mode: activeTab !== "overview" ? activeTab : undefined,
+          mode: activeMode !== "overview" && activeMode !== "attributes" ? activeMode : undefined,
         }),
         qualityService.getRecommendations({ project_id: projectId, limit: 6, user_id: uid }),
         dashboardService.getJobMonitoring({ project_id: projectId, user_id: uid, limit: 6 }),
