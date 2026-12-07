@@ -21,6 +21,7 @@ import {
   Wrench,
   XCircle,
   ChevronRight,
+  X,
 } from "lucide-react";
 import {
   Area,
