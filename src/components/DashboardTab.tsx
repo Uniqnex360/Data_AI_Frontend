@@ -183,7 +183,9 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
       const res = await api.get("/products", {
         params: { brand_name: brandName, limit: 100 },
       });
-      const items = Array.isArray(res.data) ? res.data : res.data?.items ?? [];
+      const items = Array.isArray(res.data)
+        ? res.data
+        : res.data?.products ?? res.data?.items ?? res.data?.data ?? [];
       setBrandProducts(items);
     } catch {
       setBrandProducts([]);
