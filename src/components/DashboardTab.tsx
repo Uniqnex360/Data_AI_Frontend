@@ -275,7 +275,11 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
         dashboardService.getBrandFlow({ projectId, ...baseParams }, 20),
         dashboardService.getCategoryFlow({ projectId, ...baseParams }),
         dashboardService.getSourceIntelligence({ project_id: projectId, user_id: uid }),
-        dashboardService.getPipelineConversion({ project_id: projectId, user_id: uid }),
+        dashboardService.getPipelineConversion({
+          project_id: projectId,
+          user_id: uid,
+          mode: activeTab !== "overview" ? activeTab : undefined,
+        }),
         qualityService.getRecommendations({ project_id: projectId, limit: 6, user_id: uid }),
         dashboardService.getJobMonitoring({ project_id: projectId, user_id: uid, limit: 6 }),
         dashboardService.getRecentActivity({ projectId, limit: 6, ...baseParams }),

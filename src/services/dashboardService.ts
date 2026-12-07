@@ -191,6 +191,7 @@ async getProjectsOverview(params?: {
     start_date?: string;
     end_date?: string;
     user_id?: string;
+    mode?: string;
   }) {
     try {
       const { data } = await api.get("/dashboard/pipeline-conversion", { params });
