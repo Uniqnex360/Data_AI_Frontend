@@ -426,16 +426,17 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
   return (
     <div className="space-y-6">
       {/* Header & Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
           <p className="text-sm text-slate-500">
-            Your product data pipeline at a glance — discovery, aggregation,
+            Your product data pipeline at a glance — aggregation,
             cleansing, standardization, and enrichment.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-col items-end gap-2 ml-auto">
+          <div className="flex flex-wrap items-center justify-end gap-2.5">
           {isAdmin && availableUsers.length > 0 && (
             <select
               value={selectedUserId}
@@ -471,6 +472,16 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
             ))}
           </div>
 
+            <button
+              type="button"
+              onClick={loadDashboard}
+              className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shadow-sm"
+              title="Refresh dashboard"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+            </button>
+          </div>
+
           {preset === "custom" && (
             <div className="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 shadow-sm">
               <CalendarDays className="w-3.5 h-3.5 text-slate-400" />
@@ -489,15 +500,6 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
               />
             </div>
           )}
-
-          <button
-            type="button"
-            onClick={loadDashboard}
-            className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shadow-sm"
-            title="Refresh dashboard"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-          </button>
         </div>
       </div>
 
