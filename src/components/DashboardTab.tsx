@@ -180,7 +180,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
     setSelectedBrand(brandName);
     setBrandProductsLoading(true);
     try {
-      const res = await api.get("/products", {
+      const res = await api.get("/products/", {
         params: { brand_name: brandName, limit: 100 },
       });
       const items = Array.isArray(res.data)
