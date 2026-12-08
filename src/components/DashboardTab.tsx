@@ -941,8 +941,13 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                     <AreaChart data={timeline}>
                       <XAxis dataKey="period" tickFormatter={formatChartDate} tick={{ fontSize: 10 }} />
                       <YAxis tick={{ fontSize: 10 }} domain={[0, 100]} />
-                      <Tooltip labelFormatter={formatChartDate} />
-                      <Area
+                      <Tooltip
+                        labelFormatter={(val: any) => formatChartDate(String(val ?? ""))}
+                        formatter={(value: any, name: any, props: any) => [
+                          `${value}% (${(props?.payload?.aggregated ?? 0).toLocaleString()} products)`,
+                          name,
+                        ]}
+                      />
                         type="monotone"
                         dataKey="avgQuality"
                         name="Quality Score %"
@@ -971,7 +976,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                     <LineChart data={timeline}>
                       <XAxis dataKey="period" tickFormatter={formatChartDate} tick={{ fontSize: 10 }} />
                       <YAxis tick={{ fontSize: 10 }} />
-                      <Tooltip labelFormatter={formatChartDate} />
+                      <Tooltip labelFormatter={(val: any) => formatChartDate(String(val ?? ""))} />
                       <Line
                         type="monotone"
                         dataKey="aggregatedProducts"
