@@ -184,7 +184,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
         params: {
           brand_name: brandName,
           project_id: projectId || undefined,
-          limit: 100,
+          limit: 1000,
         },
       });
       const items = Array.isArray(res.data)
