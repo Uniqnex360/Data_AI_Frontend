@@ -34,26 +34,7 @@ export const qualityService = {
     return data;
   },
 
-  async getReadinessProfiles(): Promise<
-    Array<{
-      profile_name: string;
-      profile_version: string;
-      is_active: boolean;
-      coming_soon?: boolean;
-    }>
-  > {
-    try {
-      const { data } = await api.get("/quality/profiles");
-      return data || [];
-    } catch {
-      return [
-        { profile_name: "General Ecommerce", profile_version: "1.0.0", is_active: true },
-        { profile_name: "Shopify", profile_version: "1.0.0", is_active: false, coming_soon: true },
-        { profile_name: "Amazon", profile_version: "1.0.0", is_active: false, coming_soon: true },
-        { profile_name: "Walmart", profile_version: "1.0.0", is_active: false, coming_soon: true },
-      ];
-    }
-  },
+  
 
   async getScorecard(params?: {
     project_id?: string;

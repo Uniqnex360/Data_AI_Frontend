@@ -75,14 +75,7 @@ const STATUS_BADGES: Record<
 
 export function ProductQualityReadinessPanel({ productId }: Props) {
   const [selectedProfile, setSelectedProfile] = useState("General Ecommerce");
-  const [profiles, setProfiles] = useState<
-    Array<{
-      profile_name: string;
-      profile_version: string;
-      is_active: boolean;
-      coming_soon?: boolean;
-    }>
-  >([]);
+  
   const [assessment, setAssessment] = useState<ProductQualityAssessment | null>(
     null,
   );
@@ -92,11 +85,8 @@ export function ProductQualityReadinessPanel({ productId }: Props) {
   const loadData = async (profile: string) => {
     setLoading(true);
     try {
-      const [profList, res] = await Promise.all([
-        qualityService.getReadinessProfiles(),
-        qualityService.getProductAssessment(productId, profile),
-      ]);
-      setProfiles(profList);
+      const res = await 
+        qualityService.getProductAssessment(productId, profile);
       setAssessment(res);
     } finally {
       setLoading(false);
@@ -199,21 +189,7 @@ export function ProductQualityReadinessPanel({ productId }: Props) {
           <span className="text-xs font-medium text-slate-600">
             Readiness Profile:
           </span>
-          <select
-            value={selectedProfile}
-            onChange={(e) => setSelectedProfile(e.target.value)}
-            className="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-800"
-          >
-            {profiles.map((p) => (
-              <option
-                key={p.profile_name}
-                value={p.profile_name}
-                disabled={p.coming_soon}
-              >
-                {p.profile_name} {p.coming_soon ? "(Coming Soon)" : ""}
-              </option>
-            ))}
-          </select>
+          
         </div>
 
         <div className="flex items-center gap-3 text-[11px] text-slate-500">
