@@ -1282,7 +1282,7 @@ useEffect(() => {
           </div>
           <div className="flex items-center gap-4">
             <span className="text-sm font-semibold text-slate-900">
-              {filteredProjects.length} Projects
+              {filteredProjects.length} Projects {" "}
              {filteredProjects
     .reduce((sum, p) => sum + (p.product_count ?? 0), 0)
     .toLocaleString()}{" "}
