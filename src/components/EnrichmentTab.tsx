@@ -1145,6 +1145,7 @@ useEffect(() => {
               filteredProjects.length > 0
                 ? "Deselect All"
                 : "Select All"}
+                 {filteredProjects.reduce((sum,p)=>sum+(p.product_count??0),0).toLocaleString()}
             </span>
             {selectedProjectIds.size > 0 && (
               <button
