@@ -850,7 +850,11 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                   },
                   {
                     label: "Aggregated → Enriched",
-                    pct: aggregated ? Math.round((enriched / aggregated) * 100) : 0,
+                    pct: aggregated
+                      ? Math.round(
+                          ((stages.find((s: any) => s.stage === "Enriched")?.count ?? enriched) / aggregated) * 100
+                        )
+                      : 0,
                   },
                   {
                     label: "Catalog → Ready",
@@ -1541,7 +1545,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                 onPageChange={(p) => loadProjectsOverview(p)}
                 onOpenProject={(id) => {
                   const proj = projectsOverview.find((p: any) => p.id === id);
-                  const op = (proj?.operationMode || "sources").toLowerCase();
+                  const op = (proj?.operation_mode || "sources").toLowerCase();
                   const tab =
                     op === "aggregation" || op === "cleaning" || op === "enrichment"
                       ? op
@@ -1550,7 +1554,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                 }}
                 onSelectProject={(id) => {
                   const proj = projectsOverview.find((p: any) => p.id === id);
-                  const op = (proj?.operationMode || "sources").toLowerCase();
+                  const op = (proj?.operation_mode || "sources").toLowerCase();
                   const tab =
                     op === "aggregation" || op === "cleaning" || op === "enrichment"
                       ? op
