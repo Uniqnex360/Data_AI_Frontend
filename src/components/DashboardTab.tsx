@@ -647,42 +647,74 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
               </div>
             </div>
 
-            <div
-              onClick={() => onNavigate?.("aggregation", "completed")}
-              className="bg-gradient-to-br from-emerald-50/80 to-white rounded-2xl border border-emerald-100 p-4 shadow-sm cursor-pointer hover:border-emerald-300 transition-colors"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500">
-                  Products Aggregated
-                </span>
-                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                  <Layers className="w-4 h-4" />
+            {(activeMode === "overview" || activeMode === "aggregation") && (
+              <div
+                onClick={() => onNavigate?.("aggregation", "completed")}
+                className="bg-gradient-to-br from-emerald-50/80 to-white rounded-2xl border border-emerald-100 p-4 shadow-sm cursor-pointer hover:border-emerald-300 transition-colors"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-slate-500">
+                    Products Aggregated
+                  </span>
+                  <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <Layers className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="text-2xl font-extrabold text-slate-900 mt-2">
+                  {aggregated.toLocaleString()}
+                </div>
+                <div className="text-[11px] font-semibold text-slate-500 mt-1">
+                  {total ? `${Math.round((aggregated / total) * 100)}%` : "0%"} of catalog
                 </div>
               </div>
-              <div className="text-2xl font-extrabold text-slate-900 mt-2">
-                {aggregated.toLocaleString()}
-              </div>
-              <div className="text-[11px] font-semibold text-slate-500 mt-1">
-                {total ? `${Math.round((aggregated / total) * 100)}%` : "0%"} of catalog
-              </div>
-            </div>
+            )}
 
-            <div className="bg-gradient-to-br from-purple-50/80 to-white rounded-2xl border border-purple-100 p-4 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-slate-500">
-                  Products Enriched
-                </span>
-                <div className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4" />
+            {activeMode === "cleaning" && (
+              <div
+                onClick={() => onNavigate?.("cleaning", "all")}
+                className="bg-gradient-to-br from-cyan-50/80 to-white rounded-2xl border border-cyan-100 p-4 shadow-sm cursor-pointer hover:border-cyan-300 transition-colors"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-slate-500">
+                    Products Cleansed
+                  </span>
+                  <div className="w-8 h-8 rounded-lg bg-cyan-50 text-cyan-600 flex items-center justify-center">
+                    <ShieldCheck className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="text-2xl font-extrabold text-slate-900 mt-2">
+                  {(stages.find((s: any) => s.stage === "Cleansed")?.count ?? 0).toLocaleString()}
+                </div>
+                <div className="text-[11px] font-semibold text-slate-500 mt-1">
+                  {total
+                    ? `${Math.round(((stages.find((s: any) => s.stage === "Cleansed")?.count ?? 0) / total) * 100)}%`
+                    : "0%"}{" "}
+                  cleansed
                 </div>
               </div>
-              <div className="text-2xl font-extrabold text-slate-900 mt-2">
-                {enriched.toLocaleString()}
+            )}
+
+            {(activeMode === "overview" || activeMode === "enrichment") && (
+              <div
+                onClick={() => onNavigate?.("enrichment", "all")}
+                className="bg-gradient-to-br from-purple-50/80 to-white rounded-2xl border border-purple-100 p-4 shadow-sm cursor-pointer hover:border-purple-300 transition-colors"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-slate-500">
+                    Products Enriched
+                  </span>
+                  <div className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="text-2xl font-extrabold text-slate-900 mt-2">
+                  {enriched.toLocaleString()}
+                </div>
+                <div className="text-[11px] font-semibold text-slate-500 mt-1">
+                  {total ? `${Math.round((enriched / total) * 100)}%` : "0%"} enriched
+                </div>
               </div>
-              <div className="text-[11px] font-semibold text-slate-500 mt-1">
-                {total ? `${Math.round((enriched / total) * 100)}%` : "0%"} enriched
-              </div>
-            </div>
+            )}
 
             <div className="bg-gradient-to-br from-green-50/80 to-white rounded-2xl border border-green-100 p-4 shadow-sm">
               <div className="flex items-center justify-between">
