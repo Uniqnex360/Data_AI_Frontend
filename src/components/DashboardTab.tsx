@@ -363,7 +363,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
 
   const aggregated = (globalStats as any)?.aggregatedProducts ?? (globalStats as any)?.aggregatedCount ?? globalStats?.publishedProducts ?? 0;
   const enriched = (globalStats as any)?.enrichedProducts ?? (globalStats as any)?.enrichedCount ?? 0;
-  const cleaned = (globalStats as any)?.cleanedProducts ?? (globalStats as any)?.enrichedCount ?? 0;
+  const cleansed = (globalStats as any)?.cleanedProducts ?? (globalStats as any)?.enrichedCount ?? 0;
 
   const avgHealth = Math.round((globalStats?.catalogHealth ?? 0) * 10) / 10;
   const prevHealth = Math.round((prevStats?.catalogHealth ?? 0) * 10) / 10;
@@ -731,10 +731,10 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                   </div>
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
-                  {cleaned.toLocaleString()}
+                  {cleansed.toLocaleString()}
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 mt-1">
-                  {total ? `${Math.round((cleaned / total) * 100)}%` : "0%"} cleaned
+                  {total ? `${Math.round((cleansed / total) * 100)}%` : "0%"} cleansed
                 </div>
               </div>
             )}
