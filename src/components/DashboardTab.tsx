@@ -54,6 +54,7 @@ import { notify } from "../lib/notifications";
 interface Props {
   projectId?: string;
   onNavigate?: (tab: "aggregation" | "sources" | "cleaning" | "enrichment", filterStatus?: string) => void;
+  onNavigateToProject?: (projectId: string) => void;
 }
 
 type Preset = "all" | "today" | "week" | "month" | "custom";
@@ -98,7 +99,7 @@ const shiftRangeBack = (startYmd: string, endYmd: string) => {
 const DONUT_COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444"];
 const BRAND_COLORS = ["#4f46e5", "#8b5cf6", "#06b6d4", "#f59e0b", "#ec4899"];
 
-export default function DashboardTab({ projectId, onNavigate }: Props) {
+export default function DashboardTab({ projectId, onNavigate, onNavigateToProject }: Props) {
   const { user: loggedInUser } = useAuth();
   const isAdmin = loggedInUser?.role === "admin";
 
@@ -1538,6 +1539,8 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                 page={projectsPage}
                 totalPages={Math.max(1, Math.ceil(totalProjectCount / 5))}
                 onPageChange={(p) => loadProjectsOverview(p)}
+                onOpenProject={(id) => onNavigateToProject?.(id)}
+                onSelectProject={(id) => onNavigateToProject?.(id)}
               />
             ))}
         </>
