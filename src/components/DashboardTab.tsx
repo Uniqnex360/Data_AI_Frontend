@@ -266,7 +266,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
             ? dashboardService.getProjectMetrics(projectId, prevParams)
             : dashboardService.getGlobalMetrics(prevParams)
           : Promise.resolve(null),
-        qualityService.getScorecard({ project_id: projectId, user_id: uid }),
+        qualityService.getScorecard({ project_id: projectId, user_id: uid, ...baseParams }),
         dashboardService.getTimeline({
           projectId,
           period,
@@ -274,11 +274,12 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
         }),
         dashboardService.getBrandFlow({ projectId, ...baseParams }, 20),
         dashboardService.getCategoryFlow({ projectId, ...baseParams }),
-        dashboardService.getSourceIntelligence({ project_id: projectId, user_id: uid }),
+        dashboardService.getSourceIntelligence({ project_id: projectId, user_id: uid, ...baseParams }),
         dashboardService.getPipelineConversion({
           project_id: projectId,
           user_id: uid,
           mode: activeMode !== "overview" && activeMode !== "attributes" ? activeMode : undefined,
+          ...baseParams,
         }),
         qualityService.getRecommendations({ project_id: projectId, limit: 6, user_id: uid }),
         dashboardService.getJobMonitoring({ project_id: projectId, user_id: uid, limit: 6 }),
