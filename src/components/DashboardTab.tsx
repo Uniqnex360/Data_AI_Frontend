@@ -711,10 +711,22 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                   </div>
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
-                  {enriched.toLocaleString()}
+                  {(activeMode === "enrichment"
+                    ? (stages.find((s: any) => s.stage === "Enriched")?.count ?? enriched)
+                    : enriched
+                  ).toLocaleString()}
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 mt-1">
-                  {total ? `${Math.round((enriched / total) * 100)}%` : "0%"} enriched
+                  {total
+                    ? `${Math.round(
+                        ((activeMode === "enrichment"
+                          ? (stages.find((s: any) => s.stage === "Enriched")?.count ?? enriched)
+                          : enriched) /
+                          total) *
+                          100
+                      )}%`
+                    : "0%"}{" "}
+                  enriched
                 </div>
               </div>
             )}
