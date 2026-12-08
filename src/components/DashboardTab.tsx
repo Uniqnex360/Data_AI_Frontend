@@ -120,7 +120,6 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
   const [globalStats, setGlobalStats] = useState<DashboardStats | null>(null);
   const [prevStats, setPrevStats] = useState<DashboardStats | null>(null);
   const [scorecard, setScorecard] = useState<QualityScorecardSummary | null>(null);
-  const [profile, setProfile] = useState("General Ecommerce");
   const [showScoringRules, setShowScoringRules] = useState(false);
 
   const [timeline, setTimeline] = useState<any[]>([]);
@@ -267,7 +266,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
             ? dashboardService.getProjectMetrics(projectId, prevParams)
             : dashboardService.getGlobalMetrics(prevParams)
           : Promise.resolve(null),
-        qualityService.getScorecard({ project_id: projectId, profile, user_id: uid }),
+        qualityService.getScorecard({ project_id: projectId, user_id: uid }),
         dashboardService.getTimeline({
           projectId,
           period,
@@ -324,7 +323,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
 
   useEffect(() => {
     loadDashboard();
-  }, [projectId, startDate, endDate, activeMode, selectedUserId, profile]);
+  }, [projectId, startDate, endDate, activeMode, selectedUserId]);
 
   useEffect(() => {
     loadProjectsOverview(1);
@@ -1227,15 +1226,6 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                 <h3 className="text-sm font-bold text-slate-900">
                   Product Readiness
                 </h3>
-                <select
-                  value={profile}
-                  onChange={(e) => setProfile(e.target.value)}
-                  className="text-[11px] font-semibold border border-slate-300 rounded-lg px-2 py-1 bg-white"
-                >
-                  <option value="General Ecommerce">General Ecommerce</option>
-                  <option value="Shopify" disabled>Shopify (Soon)</option>
-                  <option value="Amazon" disabled>Amazon (Soon)</option>
-                </select>
               </div>
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between p-2 rounded-lg bg-emerald-50 text-emerald-800">
