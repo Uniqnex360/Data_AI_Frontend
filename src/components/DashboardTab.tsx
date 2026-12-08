@@ -598,8 +598,8 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                 <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
                   <tr>
                     <th className="py-2.5 px-3 font-semibold">Attribute</th>
-                    <th className="py-2.5 px-3 font-semibold">Products</th>
-                    <th className="py-2.5 px-3 font-semibold">Coverage</th>
+                    <th className="py-2.5 px-3 font-semibold">Unique Values</th>
+                    <th className="py-2.5 px-3 font-semibold">UOMs</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -609,10 +609,10 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                         {a.attribute_name || a.name}
                       </td>
                       <td className="py-2.5 px-3 text-slate-600">
-                        {a.product_count ?? a.count ?? 0}
+                        {a.unique_values ?? a.product_count ?? a.count ?? 0}
                       </td>
                       <td className="py-2.5 px-3 font-semibold text-indigo-600">
-                        {a.coverage_pct ? `${a.coverage_pct}%` : "—"}
+                        {Array.isArray(a.uoms) && a.uoms.length > 0 ? a.uoms.join(", ") : "—"}
                       </td>
                     </tr>
                   ))}
