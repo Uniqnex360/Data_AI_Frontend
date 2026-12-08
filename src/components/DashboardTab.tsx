@@ -942,11 +942,19 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                       <XAxis dataKey="period" tickFormatter={formatChartDate} tick={{ fontSize: 10 }} />
                       <YAxis tick={{ fontSize: 10 }} domain={[0, 100]} />
                       <Tooltip
-                        labelFormatter={(val: any) => formatChartDate(String(val ?? ""))}
-                        formatter={(value: any, name: any, props: any) => [
-                          `${value}% (${(props?.payload?.aggregated ?? 0).toLocaleString()} products)`,
-                          name,
-                        ]}
+                        content={({ active, payload, label }) => {
+                          if (!active || !payload?.length) return null;
+                          const pt = payload[0]?.payload as any;
+                          const cnt = (pt?.aggregated ?? 0) + (pt?.cleaned ?? 0) + (pt?.enriched ?? 0);
+                          return (
+                            <div className="bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-md text-xs">
+                              <div className="font-bold text-slate-800">{formatChartDate(String(label ?? ""))}</div>
+                              <div className="text-emerald-600 font-semibold mt-0.5">
+                                Quality Score: {payload[0]?.value ?? 0}% ({cnt.toLocaleString()} products)
+                              </div>
+                            </div>
+                          );
+                        }}
                       />
                       <Area
                         type="monotone"
