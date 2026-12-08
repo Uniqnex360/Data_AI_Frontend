@@ -563,6 +563,10 @@ export default function ProjectsOverviewTab({
                   >
                     <td className="px-4 py-2">
                       <div
+                      onClick={()=>{
+                        onSelectProject?.(p.id)
+                        onOpenProject?.(p.id)
+                      }}
                         className={`font-semibold whitespace-normal break-words ${isSelected ? "text-blue-700" : "text-slate-900"}`}
                         title={p.name}
                       >
