@@ -1541,7 +1541,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                 onPageChange={(p) => loadProjectsOverview(p)}
                 onOpenProject={(id) => {
                   const proj = projectsOverview.find((p: any) => p.id === id);
-                  const op = (proj?.operation_mode || "sources").toLowerCase();
+                  const op = (proj?.operationMode || "sources").toLowerCase();
                   const tab =
                     op === "aggregation" || op === "cleaning" || op === "enrichment"
                       ? op
@@ -1550,7 +1550,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                 }}
                 onSelectProject={(id) => {
                   const proj = projectsOverview.find((p: any) => p.id === id);
-                  const op = (proj?.operation_mode || "sources").toLowerCase();
+                  const op = (proj?.operationMode || "sources").toLowerCase();
                   const tab =
                     op === "aggregation" || op === "cleaning" || op === "enrichment"
                       ? op
