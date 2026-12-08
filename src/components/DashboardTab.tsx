@@ -853,7 +853,11 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                   },
                   {
                     label: "Catalog → Ready",
-                    pct: total ? Math.round((readyCount / total) * 100) : 0,
+                    pct: total
+                      ? Math.round(
+                          ((stages.find((s: any) => s.stage === "Ready")?.count ?? readyCount) / total) * 100
+                        )
+                      : 0,
                   },
                 ].map((c) => (
                   <div key={c.label}>
