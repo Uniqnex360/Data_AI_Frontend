@@ -180,7 +180,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
     setSelectedBrand(brandName);
     setBrandProductsLoading(true);
     try {
-      const res = await api.get("/products/", {
+      const res = await api.get("/dashboard/drilldown-products", {
         params: {
           brand_name: brandName,
           project_id: projectId || undefined,
@@ -202,7 +202,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
     setSelectedBrand(catName);
     setBrandProductsLoading(true);
     try {
-      const res = await api.get("/products/", {
+      const res = await api.get("/dashboard/drilldown-products", {
         params: {
           category_1: catName,
           project_id: projectId || undefined,
