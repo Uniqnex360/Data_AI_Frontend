@@ -54,7 +54,7 @@ import { notify } from "../lib/notifications";
 interface Props {
   projectId?: string;
   onNavigate?: (tab: "aggregation" | "sources" | "cleaning" | "enrichment", filterStatus?: string) => void;
-  onNavigateToProject?: (projectId: string) => void;
+  onNavigateToProject?: (tab: "sources" | "aggregation" | "cleaning" | "enrichment", projectId: string) => void;
 }
 
 type Preset = "all" | "today" | "week" | "month" | "custom";
@@ -1539,8 +1539,24 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                 page={projectsPage}
                 totalPages={Math.max(1, Math.ceil(totalProjectCount / 5))}
                 onPageChange={(p) => loadProjectsOverview(p)}
-                onOpenProject={(id) => onNavigateToProject?.(id)}
-                onSelectProject={(id) => onNavigateToProject?.(id)}
+                onOpenProject={(id) => {
+                  const proj = projectsOverview.find((p: any) => p.id === id);
+                  const op = (proj?.operation_mode || "sources").toLowerCase();
+                  const tab =
+                    op === "aggregation" || op === "cleaning" || op === "enrichment"
+                      ? op
+                      : "sources";
+                  onNavigateToProject?.(tab, id);
+                }}
+                onSelectProject={(id) => {
+                  const proj = projectsOverview.find((p: any) => p.id === id);
+                  const op = (proj?.operation_mode || "sources").toLowerCase();
+                  const tab =
+                    op === "aggregation" || op === "cleaning" || op === "enrichment"
+                      ? op
+                      : "sources";
+                  onNavigateToProject?.(tab, id);
+                }}
               />
             ))}
         </>
