@@ -53,7 +53,7 @@ import { notify } from "../lib/notifications";
 
 interface Props {
   projectId?: string;
-  onNavigate?: (tab: "aggregation" | "sources", filterStatus?: string) => void;
+  onNavigate?: (tab: "aggregation" | "sources" | "cleaning" | "enrichment", filterStatus?: string) => void;
 }
 
 type Preset = "all" | "today" | "week" | "month" | "custom";
