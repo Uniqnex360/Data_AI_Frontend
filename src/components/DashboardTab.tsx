@@ -292,7 +292,12 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
             ? dashboardService.getProjectMetrics(projectId, prevParams)
             : dashboardService.getGlobalMetrics(prevParams)
           : Promise.resolve(null),
-        qualityService.getScorecard({ project_id: projectId, user_id: uid, ...baseParams }),
+        qualityService.getScorecard({
+          project_id: projectId,
+          user_id: uid,
+          mode: activeMode !== "overview" && activeMode !== "attributes" ? activeMode : undefined,
+          ...baseParams,
+        }),
         dashboardService.getTimeline({
           projectId,
           period,
