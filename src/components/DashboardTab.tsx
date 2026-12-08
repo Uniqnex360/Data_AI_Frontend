@@ -1274,30 +1274,50 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                   No category data available.
                 </p>
               ) : (
-                <div className="space-y-2.5">
-                  {topCategories.map((c: any) => {
-                    const catCount = c.totalProducts ?? c.count ?? 0;
-                    return (
-                    <div key={c.category}>
-                      <div className="flex justify-between text-xs mb-1">
-                        <span className="text-slate-700 font-medium truncate max-w-[70%]">
-                          {String(c.category).split(">").pop()?.trim()}
-                        </span>
-                        <span className="font-bold text-slate-900">
-                          {catCount}
-                        </span>
-                      </div>
-                      <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-indigo-500 rounded-full"
-                          style={{
-                            width: `${total ? Math.min(100, Math.round((catCount / total) * 100)) : 0}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                    );
-                  })}
+                <div className="grid grid-cols-2 items-center gap-2">
+                  <div className="h-44">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={topCategories.map((c: any) => ({
+                            name: String(c.category).split(">").pop()?.trim() || "Unknown",
+                            value: c.totalProducts ?? c.count ?? 0,
+                          }))}
+                          dataKey="value"
+                          nameKey="name"
+                          innerRadius={40}
+                          outerRadius={64}
+                          paddingAngle={3}
+                        >
+                          {topCategories.map((_: any, i: number) => (
+                            <Cell
+                              key={i}
+                              fill={BRAND_COLORS[i % BRAND_COLORS.length]}
+                            />
+                          ))}
+                        </Pie>
+                        <Tooltip />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <div className="space-y-2 text-xs">
+                    {topCategories.map((c: any, i: number) => {
+                      const catCount = c.totalProducts ?? c.count ?? 0;
+                      const catName = String(c.category).split(">").pop()?.trim() || "Unknown";
+                      return (
+                        <div key={c.category} className="flex items-center justify-between px-2 py-1 rounded-lg">
+                          <span className="flex items-center gap-1.5 text-slate-600 truncate max-w-[120px]">
+                            <span
+                              className="w-2.5 h-2.5 rounded-full shrink-0"
+                              style={{ backgroundColor: BRAND_COLORS[i % BRAND_COLORS.length] }}
+                            />
+                            {catName}
+                          </span>
+                          <span className="font-bold text-slate-900">{catCount}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>
