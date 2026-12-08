@@ -945,7 +945,7 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                         content={({ active, payload, label }) => {
                           if (!active || !payload?.length) return null;
                           const pt = payload[0]?.payload as any;
-                          const cnt = (pt?.aggregated ?? 0) + (pt?.cleaned ?? 0) + (pt?.enriched ?? 0);
+                          const cnt = pt?.totalProducts ?? pt?.aggregatedProducts ?? 0;
                           return (
                             <div className="bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-md text-xs">
                               <div className="font-bold text-slate-800">{formatChartDate(String(label ?? ""))}</div>
