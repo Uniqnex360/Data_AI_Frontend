@@ -1957,14 +1957,16 @@ export default function DataCleaningTab() {
                 }}
                 className="rounded border-slate-300"
               />
-              <span className="text-xs text-slate-500">
-                {selectedProjectIds.size === filteredProjects.length &&
-                filteredProjects.length > 0
-                  ? "Deselect All"
-                  : "Select All"}
-               {filteredProjects.reduce((sum,p)=>sum+(p.product_count??0),0).toLocaleString()}
-
-              </span>
+             <span className="text-xs text-slate-500">
+  {selectedProjectIds.size === filteredProjects.length &&
+  filteredProjects.length > 0
+    ? "Deselect All"
+    : "Select All"}{" "}
+  {filteredProjects
+    .reduce((sum, p) => sum + (p.product_count ?? 0), 0)
+    .toLocaleString()}{" "}
+  Products
+</span>
               {selectedProjectIds.size > 0 && (
                 <button
                   onClick={() => setSelectedProjectIds(new Set())}
