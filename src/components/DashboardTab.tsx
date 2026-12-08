@@ -181,7 +181,11 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
     setBrandProductsLoading(true);
     try {
       const res = await api.get("/products/", {
-        params: { brand_name: brandName, limit: 100 },
+        params: {
+          brand_name: brandName,
+          project_id: projectId || undefined,
+          limit: 100,
+        },
       });
       const items = Array.isArray(res.data)
         ? res.data
