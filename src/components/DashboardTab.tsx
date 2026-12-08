@@ -947,7 +947,6 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                           `${value}% (${(props?.payload?.aggregated ?? 0).toLocaleString()} products)`,
                           name,
                         ]}
-                      />
                         type="monotone"
                         dataKey="avgQuality"
                         name="Quality Score %"
