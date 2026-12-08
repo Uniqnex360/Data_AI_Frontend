@@ -197,6 +197,28 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
       setBrandProductsLoading(false);
     }
   };
+
+  const handleCategoryClick = async (catName: string) => {
+    setSelectedBrand(catName);
+    setBrandProductsLoading(true);
+    try {
+      const res = await api.get("/products/", {
+        params: {
+          category_1: catName,
+          project_id: projectId || undefined,
+          limit: 1000,
+        },
+      });
+      const items = Array.isArray(res.data)
+        ? res.data
+        : res.data?.products ?? res.data?.items ?? res.data?.data ?? [];
+      setBrandProducts(items);
+    } catch {
+      setBrandProducts([]);
+    } finally {
+      setBrandProductsLoading(false);
+    }
+  };
   const [listSearch, setListSearch] = useState("");
 
   useEffect(() => {
@@ -1340,21 +1362,29 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
-                  <div className="space-y-2 text-xs">
+                  <div className="space-y-1.5 text-xs">
                     {topCategories.map((c: any, i: number) => {
                       const catCount = c.totalProducts ?? c.count ?? 0;
                       const catName = String(c.category).split(">").pop()?.trim() || "Unknown";
                       return (
-                        <div key={c.category} className="flex items-center justify-between px-2 py-1 rounded-lg">
-                          <span className="flex items-center gap-1.5 text-slate-600 truncate max-w-[120px]">
+                        <button
+                          type="button"
+                          key={c.category}
+                          onClick={() => handleCategoryClick(catName)}
+                          className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-indigo-50/70 transition-colors text-left group"
+                        >
+                          <span className="flex items-center gap-1.5 text-slate-600 group-hover:text-indigo-700 truncate max-w-[115px]">
                             <span
                               className="w-2.5 h-2.5 rounded-full shrink-0"
                               style={{ backgroundColor: BRAND_COLORS[i % BRAND_COLORS.length] }}
                             />
                             {catName}
                           </span>
-                          <span className="font-bold text-slate-900">{catCount}</span>
-                        </div>
+                          <span className="flex items-center gap-1 font-bold text-slate-900">
+                            {catCount}
+                            <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-indigo-600" />
+                          </span>
+                        </button>
                       );
                     })}
                   </div>
@@ -1621,21 +1651,20 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                     <div
                       key={i}
                       onClick={() => {
-                        if (isBrand && label) {
+                        if (label) {
                           setViewAllType(null);
-                          handleBrandClick(label);
+                          if (isBrand) handleBrandClick(label);
+                          else handleCategoryClick(String(label).split(">").pop()?.trim() || label);
                         }
                       }}
-                      className={`p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs ${
-                        isBrand ? "cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors" : ""
-                      }`}
+                      className="p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors"
                     >
                       <span className="font-semibold text-slate-800">{label}</span>
                       <span className="flex items-center gap-1.5">
                         <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold">
                           {r.count}
                         </span>
-                        {isBrand && <ChevronRight className="w-4 h-4 text-slate-400" />}
+                        <ChevronRight className="w-4 h-4 text-slate-400" />
                       </span>
                     </div>
                   );
