@@ -363,6 +363,8 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
 
   const aggregated = (globalStats as any)?.aggregatedProducts ?? (globalStats as any)?.aggregatedCount ?? globalStats?.publishedProducts ?? 0;
   const enriched = (globalStats as any)?.enrichedProducts ?? (globalStats as any)?.enrichedCount ?? 0;
+  const cleaned = (globalStats as any)?.cleanedProducts ?? (globalStats as any)?.enrichedCount ?? 0;
+
   const avgHealth = Math.round((globalStats?.catalogHealth ?? 0) * 10) / 10;
   const prevHealth = Math.round((prevStats?.catalogHealth ?? 0) * 10) / 10;
   const healthDeltaPp = Math.round((avgHealth - prevHealth) * 10) / 10;
@@ -712,6 +714,27 @@ export default function DashboardTab({ projectId, onNavigate }: Props) {
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 mt-1">
                   {total ? `${Math.round((enriched / total) * 100)}%` : "0%"} enriched
+                </div>
+              </div>
+            )}
+            {(activeMode === "overview" || activeMode === "cleaning") && (
+              <div
+                onClick={() => onNavigate?.("enrichment", "all")}
+                className="bg-gradient-to-br from-purple-50/80 to-white rounded-2xl border border-purple-100 p-4 shadow-sm cursor-pointer hover:border-purple-300 transition-colors"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-slate-500">
+                    Products Cleaned
+                  </span>
+                  <div className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                </div>
+                <div className="text-2xl font-extrabold text-slate-900 mt-2">
+                  {cleaned.toLocaleString()}
+                </div>
+                <div className="text-[11px] font-semibold text-slate-500 mt-1">
+                  {total ? `${Math.round((cleaned / total) * 100)}%` : "0%"} cleaned
                 </div>
               </div>
             )}
