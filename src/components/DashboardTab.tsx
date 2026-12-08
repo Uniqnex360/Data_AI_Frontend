@@ -807,7 +807,13 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                  
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-                  {stages.map((st, idx) => {
+                  {stages
+                    .filter((st: any) =>
+                      activeMode === "cleaning" || activeMode === "enrichment"
+                        ? st.stage !== "Aggregated"
+                        : true
+                    )
+                    .map((st, idx, arr) => {
                     const stageThemes = [
                       { box: "border-slate-200 from-slate-50 to-white", pct: "text-slate-600" },
                       { box: "border-blue-100 from-blue-50/80 to-white", pct: "text-blue-600" },
@@ -831,7 +837,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                       <div className={`text-[10px] font-semibold ${theme.pct}`}>
                         {total ? `${Math.round((st.count / total) * 100)}%` : "0%"}
                       </div>
-                      {idx < stages.length - 1 && (
+                      {idx < arr.length - 1 && (
                         <ArrowRight className="hidden sm:block w-3.5 h-3.5 text-indigo-300 absolute -right-2.5 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full" />
                       )}
                     </div>
@@ -844,18 +850,22 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                   Conversion Summary
                 </h4>
                 {[
-                  {
-                    label: "Identified → Aggregated",
-                    pct: total ? Math.round((aggregated / total) * 100) : 0,
-                  },
-                  {
-                    label: "Aggregated → Enriched",
-                    pct: aggregated
-                      ? Math.round(
-                          ((stages.find((s: any) => s.stage === "Enriched")?.count ?? enriched) / aggregated) * 100
-                        )
-                      : 0,
-                  },
+                  ...(activeMode === "overview" || activeMode === "aggregation"
+                    ? [
+                        {
+                          label: "Identified → Aggregated",
+                          pct: total ? Math.round((aggregated / total) * 100) : 0,
+                        },
+                        {
+                          label: "Aggregated → Enriched",
+                          pct: aggregated
+                            ? Math.round(
+                                ((stages.find((s: any) => s.stage === "Enriched")?.count ?? enriched) / aggregated) * 100
+                              )
+                            : 0,
+                        },
+                      ]
+                    : []),
                   {
                     label: "Catalog → Ready",
                     pct: total
