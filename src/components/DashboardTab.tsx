@@ -113,7 +113,7 @@ const BRAND_COLORS = ["#4f46e5", "#8b5cf6", "#06b6d4", "#f59e0b", "#ec4899"];
 const KPI_CARDS_BY_MODE: Record<DashboardMode, string[]> = {
   overview: ["total", "aggregated", "enriched", "cleaned"],
   aggregation: ["total", "aggregated"],
-  cleaning: ["total", "cleansed", "cleaned"],
+  cleaning: ["total", "cleansed"],
   enrichment: ["total", "enriched"],
   attributes: [],
 };
