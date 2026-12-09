@@ -979,7 +979,7 @@ export default function DashboardTab({
           {/* Product Data Processing Pipeline + Conversion Summary */}
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <div className="lg:col-span-7 space-y-3">
+              <div className="lg:col-span-8 space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-bold text-slate-900">
                     Product Data Processing Pipeline
