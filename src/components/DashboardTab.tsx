@@ -236,7 +236,11 @@ export default function DashboardTab({
       const res = await api.get("/dashboard/drilldown-products", {
         params: {
           brand_name: brandName,
-          project_id: projectId || undefined,
+           project_id: projectId || undefined,
+  start_date: startDate || undefined,
+  end_date: endDate || undefined,
+  date_field: dateField,
+  mode: modeParam,
           limit: 1000,
         },
       });
@@ -260,6 +264,7 @@ export default function DashboardTab({
           category_1: catName,
           project_id: projectId || undefined,
           limit: 1000,
+          mode: modeParam
         },
       });
       const items = Array.isArray(res.data)
@@ -300,16 +305,16 @@ export default function DashboardTab({
       setEndDate(toYMD(now));
     }
   };
-
+const modeParam =
+        activeMode === "overview" || activeMode === "attributes"
+          ? undefined
+          : activeMode;
   const loadDashboard = async () => {
     setLoading(true);
     try {
       const uid =
         isAdmin && selectedUserId !== "all" ? selectedUserId : undefined;
-      const modeParam =
-        activeMode === "overview" || activeMode === "attributes"
-          ? undefined
-          : activeMode;
+      
       const baseParams = {
         start_date: startDate || undefined,
         end_date: endDate || undefined,
