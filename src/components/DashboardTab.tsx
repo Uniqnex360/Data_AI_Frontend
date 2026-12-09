@@ -123,7 +123,6 @@ const PIPELINE_STAGES_BY_MODE: Record<DashboardMode, string[]> = {
     "Identified",
     "Aggregated",
     "Cleansed",
-    "Standardized",
     "Enriched",
     "Ready",
   ],
@@ -134,7 +133,6 @@ const PIPELINE_STAGES_BY_MODE: Record<DashboardMode, string[]> = {
     "Identified",
     "Aggregated",
     "Cleansed",
-    "Standardized",
     "Enriched",
     "Ready",
   ],
@@ -985,7 +983,7 @@ export default function DashboardTab({
                     Product Data Processing Pipeline
                   </h3>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                <div className="flex flex-wrap gap-2.5">
                   {stages
                     .filter((st: any) =>
                       PIPELINE_STAGES_BY_MODE[activeMode]?.includes(st.stage),
@@ -1020,9 +1018,9 @@ export default function DashboardTab({
                       const theme = stageThemes[idx % stageThemes.length];
                       return (
                         <div
-                          key={st.stage}
-                          className={`rounded-xl border ${theme.box} bg-gradient-to-br p-3 text-center relative`}
-                        >
+  key={st.stage}
+  className={`flex-1 min-w-[110px] rounded-xl border ${theme.box} bg-gradient-to-br p-3 text-center relative`}
+>
                           <div className="text-[11px] font-semibold text-slate-600">
                             {st.stage}
                           </div>
