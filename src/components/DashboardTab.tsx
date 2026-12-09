@@ -170,9 +170,10 @@ export default function DashboardTab({
   const [brandFlow, setBrandFlow] = useState<any[]>([]);
   const [categoryFlow, setCategoryFlow] = useState<any[]>([]);
   const [sourceIntel, setSourceIntel] = useState<{
-    sources: Array<{ source_type: string; count: number; share_pct: number }>;
-    identifiers: Array<{ name: string; count: number; match_rate: number }>;
-  }>({ sources: [], identifiers: [] });
+  sources: Array<{ source_type: string; count: number; share_pct: number }>;
+  identifiers: Array<{ name: string; count: number; match_rate: number }>;
+  overall_match_rate?: number;
+}>({ sources: [], identifiers: [] });
   const [conversion, setConversion] = useState<{
     stages: Array<{ stage: string; count: number; pct: number }>;
   } | null>(null);
@@ -946,9 +947,7 @@ export default function DashboardTab({
                 </div>
               </div>
               <div className="text-2xl font-extrabold text-slate-900 mt-2">
-                {sourceIntel.identifiers.length > 0
-                  ? `${Math.max(...sourceIntel.identifiers.map((i) => i.match_rate))}%`
-                  : "0%"}
+                {sourceIntel.overall_match_rate ?? 0}%
               </div>
               <div className="text-[11px] font-semibold text-slate-500 mt-1">
                 {totalBrands.toLocaleString()} brands • {categoryFlow.length}{" "}
