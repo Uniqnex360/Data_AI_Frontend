@@ -108,8 +108,8 @@ const KPI_CARDS_BY_MODE: Record<DashboardMode, string[]> = {
 
 const PIPELINE_STAGES_BY_MODE: Record<DashboardMode, string[]> = {
   overview:    ["Identified", "Aggregated", "Cleansed", "Standardized", "Enriched", "Ready"],
-  aggregation: ["Identified", "Aggregated"],
-  cleaning:    ["Identified", "Cleansed", "Standardized"],
+  aggregation: ["Identified", "Aggregated","Ready"],
+  cleaning:    ["Identified", "Cleansed", 'Ready'],
   enrichment:  ["Identified", "Enriched", "Ready"],
   attributes:  ["Identified", "Aggregated", "Cleansed", "Standardized", "Enriched", "Ready"],
 };
