@@ -767,7 +767,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
             )}
             {(activeMode === "overview" || activeMode === "cleaning") && (
               <div
-                onClick={() => onNavigate?.("enrichment", "all")}
+                onClick={() => onNavigate?.("cleaning", "all")}
                 className="bg-gradient-to-br from-purple-50/80 to-white rounded-2xl border border-purple-100 p-4 shadow-sm cursor-pointer hover:border-purple-300 transition-colors"
               >
                 <div className="flex items-center justify-between">
