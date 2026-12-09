@@ -263,8 +263,11 @@ export default function DashboardTab({
         params: {
           category_1: catName,
           project_id: projectId || undefined,
+          start_date: startDate || undefined,
+          end_date: endDate || undefined,
+          date_field: dateField,
+          mode: modeParam,
           limit: 1000,
-          mode: modeParam
         },
       });
       const items = Array.isArray(res.data)
