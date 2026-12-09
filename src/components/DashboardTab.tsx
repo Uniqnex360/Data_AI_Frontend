@@ -775,7 +775,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                     Products Cleaned
                   </span>
                   <div className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
-                    <Sparkles className="w-4 h-4" />
+                    <ShieldCheck className="w-4 h-4" />
                   </div>
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
