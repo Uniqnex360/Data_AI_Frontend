@@ -255,13 +255,13 @@ export default function DashboardTab({
     }
   };
 
-  const handleCategoryClick = async (catName: string) => {
-    setSelectedBrand(catName);
+   const handleCategoryClick = async (fullPath: string, label?: string) => {
+    setSelectedBrand(label || fullPath);
     setBrandProductsLoading(true);
     try {
       const res = await api.get("/dashboard/drilldown-products", {
         params: {
-          category_1: catName,
+          category_1: fullPath,
           project_id: projectId || undefined,
           start_date: startDate || undefined,
           end_date: endDate || undefined,
@@ -1615,7 +1615,7 @@ const modeParam =
                         <button
                           type="button"
                           key={c.category}
-                          onClick={() => handleCategoryClick(catName)}
+                          onClick={() => handleCategoryClick(c.category, catName)}
                           className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-indigo-50/70 transition-colors text-left group"
                         >
                           <span className="flex items-center gap-1.5 text-slate-600 group-hover:text-indigo-700 truncate max-w-[115px]">
@@ -1920,8 +1920,9 @@ const modeParam =
                           if (isBrand) handleBrandClick(label);
                           else
                             handleCategoryClick(
-                              String(label).split(">").pop()?.trim() || label,
-                            );
+  label,
+  String(label).split(">").pop()?.trim() || label,
+);
                         }
                       }}
                       className="p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors"
