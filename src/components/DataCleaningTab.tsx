@@ -252,7 +252,7 @@ function AttrHeader({
 export default function DataCleaningTab() {
   const [uniqueProductCount, setUniqueProductCount] = useState<number | null>(null);
   useEffect(() => {
-    dashboardService.getMetrics({ mode: "cleaning" }).then((m: any) => {
+    dashboardService.getGlobalMetrics({ mode: "cleaning" }).then((m: any) => {
       if (m?.totalProducts != null) setUniqueProductCount(m.totalProducts);
     });
   }, []);

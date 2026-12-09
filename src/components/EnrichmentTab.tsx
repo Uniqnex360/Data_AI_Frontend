@@ -50,7 +50,7 @@ export default function EnrichmentTab({
 }: EnrichmentTabProps) {
   const [uniqueProductCount, setUniqueProductCount] = useState<number | null>(null);
   useEffect(() => {
-    dashboardService.getMetrics({ mode: "enrichment" }).then((m: any) => {
+    dashboardService.getGlobalMetrics({ mode: "enrichment" }).then((m: any) => {
       if (m?.totalProducts != null) setUniqueProductCount(m.totalProducts);
     });
   }, []);

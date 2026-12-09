@@ -43,7 +43,7 @@ export default function AggregationTab({
 }: AggregationTabProps) {
   const [uniqueProductCount, setUniqueProductCount] = useState<number | null>(null);
   useEffect(() => {
-    dashboardService.getMetrics({ mode: "aggregation" }).then((m: any) => {
+    dashboardService.getGlobalMetrics({ mode: "aggregation" }).then((m: any) => {
       if (m?.totalProducts != null) setUniqueProductCount(m.totalProducts);
     });
   }, []);
