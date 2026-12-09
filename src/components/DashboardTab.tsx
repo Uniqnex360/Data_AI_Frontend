@@ -427,7 +427,6 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
     { stage: "Identified", count: total, pct: 100 },
     { stage: "Aggregated", count: aggregated, pct: total ? Math.round((aggregated / total) * 100) : 0 },
     { stage: "Cleansed", count: 0, pct: 0 },
-    { stage: "Standardized", count: 0, pct: 0 },
     { stage: "Enriched", count: enriched, pct: total ? Math.round((enriched / total) * 100) : 0 },
     { stage: "Ready", count: readyCount, pct: total ? Math.round((readyCount / total) * 100) : 0 },
   ];
@@ -1300,10 +1299,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                     label: "Duplicates Removed",
                     value: enrichmentCleansing?.cleansing_dedup.duplicates_removed ?? 0,
                   },
-                  {
-                    label: "Standardized Records",
-                    value: enrichmentCleansing?.cleansing_dedup.standardized_records ?? 0,
-                  },
+                 
                   {
                     label: "Data Issues Resolved",
                     value: enrichmentCleansing?.cleansing_dedup.data_issues_resolved ?? 0,
