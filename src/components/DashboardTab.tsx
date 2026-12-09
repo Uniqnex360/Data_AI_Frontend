@@ -53,13 +53,24 @@ import { notify } from "../lib/notifications";
 
 interface Props {
   projectId?: string;
-  onNavigate?: (tab: "aggregation" | "sources" | "cleaning" | "enrichment", filterStatus?: string) => void;
-  onNavigateToProject?: (tab: "sources" | "aggregation" | "cleaning" | "enrichment", projectId: string) => void;
+  onNavigate?: (
+    tab: "aggregation" | "sources" | "cleaning" | "enrichment",
+    filterStatus?: string,
+  ) => void;
+  onNavigateToProject?: (
+    tab: "sources" | "aggregation" | "cleaning" | "enrichment",
+    projectId: string,
+  ) => void;
 }
 
 type Preset = "all" | "today" | "week" | "month" | "custom";
 type Period = "day" | "week" | "month";
-type DashboardMode = "overview" | "aggregation" | "cleaning" | "enrichment" | "attributes";
+type DashboardMode =
+  | "overview"
+  | "aggregation"
+  | "cleaning"
+  | "enrichment"
+  | "attributes";
 
 const formatChartDate = (val: string) => {
   if (!val) return "";
@@ -73,7 +84,8 @@ const toYMD = (d: Date) =>
     d.getDate(),
   ).padStart(2, "0")}`;
 
-const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const startOfDay = (d: Date) =>
+  new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const startOfWeek = (d: Date) => {
   const date = startOfDay(d);
   const diff = (date.getDay() + 6) % 7;
@@ -99,21 +111,39 @@ const shiftRangeBack = (startYmd: string, endYmd: string) => {
 const DONUT_COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444"];
 const BRAND_COLORS = ["#4f46e5", "#8b5cf6", "#06b6d4", "#f59e0b", "#ec4899"];
 const KPI_CARDS_BY_MODE: Record<DashboardMode, string[]> = {
-  overview:    ["total", "aggregated", "enriched", "cleaned"],
+  overview: ["total", "aggregated", "enriched", "cleaned"],
   aggregation: ["total", "aggregated"],
-  cleaning:    ["total", "cleansed", "cleaned"],
-  enrichment:  ["total", "enriched"],
-  attributes:  [],
+  cleaning: ["total", "cleansed", "cleaned"],
+  enrichment: ["total", "enriched"],
+  attributes: [],
 };
 
 const PIPELINE_STAGES_BY_MODE: Record<DashboardMode, string[]> = {
-  overview:    ["Identified", "Aggregated", "Cleansed", "Standardized", "Enriched", "Ready"],
-  aggregation: ["Identified", "Aggregated","Ready"],
-  cleaning:    ["Identified", "Cleansed", 'Ready'],
-  enrichment:  ["Identified", "Enriched", "Ready"],
-  attributes:  ["Identified", "Aggregated", "Cleansed", "Standardized", "Enriched", "Ready"],
+  overview: [
+    "Identified",
+    "Aggregated",
+    "Cleansed",
+    "Standardized",
+    "Enriched",
+    "Ready",
+  ],
+  aggregation: ["Identified", "Aggregated", "Ready"],
+  cleaning: ["Identified", "Cleansed", "Ready"],
+  enrichment: ["Identified", "Enriched", "Ready"],
+  attributes: [
+    "Identified",
+    "Aggregated",
+    "Cleansed",
+    "Standardized",
+    "Enriched",
+    "Ready",
+  ],
 };
-export default function DashboardTab({ projectId, onNavigate, onNavigateToProject }: Props) {
+export default function DashboardTab({
+  projectId,
+  onNavigate,
+  onNavigateToProject,
+}: Props) {
   const { user: loggedInUser } = useAuth();
   const isAdmin = loggedInUser?.role === "admin";
 
@@ -133,7 +163,9 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
   const [loading, setLoading] = useState(true);
   const [globalStats, setGlobalStats] = useState<DashboardStats | null>(null);
   const [prevStats, setPrevStats] = useState<DashboardStats | null>(null);
-  const [scorecard, setScorecard] = useState<QualityScorecardSummary | null>(null);
+  const [scorecard, setScorecard] = useState<QualityScorecardSummary | null>(
+    null,
+  );
   const [showScoringRules, setShowScoringRules] = useState(false);
 
   const [timeline, setTimeline] = useState<any[]>([]);
@@ -146,7 +178,9 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
   const [conversion, setConversion] = useState<{
     stages: Array<{ stage: string; count: number; pct: number }>;
   } | null>(null);
-  const [recommendations, setRecommendations] = useState<QualityRecommendationItem[]>([]);
+  const [recommendations, setRecommendations] = useState<
+    QualityRecommendationItem[]
+  >([]);
   const [jobs, setJobs] = useState<JobMonitorItem[]>([]);
   const [recentActivity, setRecentActivity] = useState<any[]>([]);
   const [enrichmentCleansing, setEnrichmentCleansing] = useState<{
@@ -173,19 +207,25 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
   } | null>(null);
   const [savingRules, setSavingRules] = useState(false);
 
-  const [projectsOverview, setProjectsOverview] = useState<ProjectOverview[]>([]);
+  const [projectsOverview, setProjectsOverview] = useState<ProjectOverview[]>(
+    [],
+  );
   const [totalProjectCount, setTotalProjectCount] = useState(0);
   const [projectsPage, setProjectsPage] = useState(1);
   const [projectsLoading, setProjectsLoading] = useState(false);
   const [retryingJobId, setRetryingJobId] = useState<string | null>(null);
 
   // Attributes tab state
-  const [taxonomies, setTaxonomies] = useState<Array<{ taxonomy: string; count: number }>>([]);
+  const [taxonomies, setTaxonomies] = useState<
+    Array<{ taxonomy: string; count: number }>
+  >([]);
   const [selectedTaxonomy, setSelectedTaxonomy] = useState("");
   const [attrSummary, setAttrSummary] = useState<any[]>([]);
 
   // View All modal
-  const [viewAllType, setViewAllType] = useState<"brands" | "categories" | null>(null);
+  const [viewAllType, setViewAllType] = useState<
+    "brands" | "categories" | null
+  >(null);
   const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
   const [brandProducts, setBrandProducts] = useState<any[]>([]);
   const [brandProductsLoading, setBrandProductsLoading] = useState(false);
@@ -203,7 +243,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
       });
       const items = Array.isArray(res.data)
         ? res.data
-        : res.data?.products ?? res.data?.items ?? res.data?.data ?? [];
+        : (res.data?.products ?? res.data?.items ?? res.data?.data ?? []);
       setBrandProducts(items);
     } catch {
       setBrandProducts([]);
@@ -225,7 +265,7 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
       });
       const items = Array.isArray(res.data)
         ? res.data
-        : res.data?.products ?? res.data?.items ?? res.data?.data ?? [];
+        : (res.data?.products ?? res.data?.items ?? res.data?.data ?? []);
       setBrandProducts(items);
     } catch {
       setBrandProducts([]);
@@ -237,7 +277,10 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
 
   useEffect(() => {
     if (isAdmin) {
-      dashboardService.getUsersList().then(setAvailableUsers).catch(() => {});
+      dashboardService
+        .getUsersList()
+        .then(setAvailableUsers)
+        .catch(() => {});
     }
   }, [isAdmin]);
 
@@ -262,7 +305,8 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
   const loadDashboard = async () => {
     setLoading(true);
     try {
-      const uid = isAdmin && selectedUserId !== "all" ? selectedUserId : undefined;
+      const uid =
+        isAdmin && selectedUserId !== "all" ? selectedUserId : undefined;
       const modeParam =
         activeMode === "overview" || activeMode === "attributes"
           ? undefined
@@ -309,7 +353,10 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
         qualityService.getScorecard({
           project_id: projectId,
           user_id: uid,
-          mode: activeMode !== "overview" && activeMode !== "attributes" ? activeMode : undefined,
+          mode:
+            activeMode !== "overview" && activeMode !== "attributes"
+              ? activeMode
+              : undefined,
           ...baseParams,
         }),
         dashboardService.getTimeline({
@@ -319,17 +366,39 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
         }),
         dashboardService.getBrandFlow({ projectId, ...baseParams }, 20),
         dashboardService.getCategoryFlow({ projectId, ...baseParams }),
-        dashboardService.getSourceIntelligence({ project_id: projectId, user_id: uid, ...baseParams }),
+        dashboardService.getSourceIntelligence({
+          project_id: projectId,
+          user_id: uid,
+          ...baseParams,
+        }),
         dashboardService.getPipelineConversion({
           project_id: projectId,
           user_id: uid,
-          mode: activeMode !== "overview" && activeMode !== "attributes" ? activeMode : undefined,
+          mode:
+            activeMode !== "overview" && activeMode !== "attributes"
+              ? activeMode
+              : undefined,
           ...baseParams,
         }),
-        qualityService.getRecommendations({ project_id: projectId, limit: 6, user_id: uid }),
-        dashboardService.getJobMonitoring({ project_id: projectId, user_id: uid, limit: 6 }),
-        dashboardService.getRecentActivity({ projectId, limit: 6, ...baseParams }),
-        dashboardService.getEnrichmentCleansingOverview({ project_id: projectId, user_id: uid }),
+        qualityService.getRecommendations({
+          project_id: projectId,
+          limit: 6,
+          user_id: uid,
+        }),
+        dashboardService.getJobMonitoring({
+          project_id: projectId,
+          user_id: uid,
+          limit: 6,
+        }),
+        dashboardService.getRecentActivity({
+          projectId,
+          limit: 6,
+          ...baseParams,
+        }),
+        dashboardService.getEnrichmentCleansingOverview({
+          project_id: projectId,
+          user_id: uid,
+        }),
       ]);
 
       setGlobalStats(curr);
@@ -384,7 +453,10 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
         }
       });
       dashboardService
-        .getAttributeSummary({ project_id: projectId, taxonomy: selectedTaxonomy || undefined })
+        .getAttributeSummary({
+          project_id: projectId,
+          taxonomy: selectedTaxonomy || undefined,
+        })
         .then(setAttrSummary)
         .catch(() => setAttrSummary([]));
     }
@@ -407,15 +479,27 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
   const prevTotal = prevStats?.totalProducts ?? 0;
   const totalDelta = total - prevTotal;
 
-  const aggregated = (globalStats as any)?.aggregatedProducts ?? (globalStats as any)?.aggregatedCount ?? globalStats?.publishedProducts ?? 0;
-  const enriched = (globalStats as any)?.enrichedProducts ?? (globalStats as any)?.enrichedCount ?? 0;
-  const cleansed = (globalStats as any)?.cleanedProducts ?? (globalStats as any)?.enrichedCount ?? 0;
+  const aggregated =
+    (globalStats as any)?.aggregatedProducts ??
+    (globalStats as any)?.aggregatedCount ??
+    globalStats?.publishedProducts ??
+    0;
+  const enriched =
+    (globalStats as any)?.enrichedProducts ??
+    (globalStats as any)?.enrichedCount ??
+    0;
+  const cleansed =
+    (globalStats as any)?.cleanedProducts ??
+    (globalStats as any)?.enrichedCount ??
+    0;
 
   const avgHealth = Math.round((globalStats?.catalogHealth ?? 0) * 10) / 10;
   const prevHealth = Math.round((prevStats?.catalogHealth ?? 0) * 10) / 10;
   const healthDeltaPp = Math.round((avgHealth - prevHealth) * 10) / 10;
   const totalBrands = (globalStats as any)?.totalBrands ?? brandFlow.length;
-  const readyCount = scorecard ? scorecard.ready_count + scorecard.almost_ready_count : 0;
+  const readyCount = scorecard
+    ? scorecard.ready_count + scorecard.almost_ready_count
+    : 0;
 
   // Quality Distribution Donut data
   const qualityBuckets = [
@@ -433,16 +517,29 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
     },
     {
       name: "< 50%",
-      value: (scorecard?.not_ready_count ?? 0) + (scorecard?.blocked_count ?? 0),
+      value:
+        (scorecard?.not_ready_count ?? 0) + (scorecard?.blocked_count ?? 0),
     },
   ].filter((d) => d.value > 0);
 
   const stages = conversion?.stages || [
     { stage: "Identified", count: total, pct: 100 },
-    { stage: "Aggregated", count: aggregated, pct: total ? Math.round((aggregated / total) * 100) : 0 },
+    {
+      stage: "Aggregated",
+      count: aggregated,
+      pct: total ? Math.round((aggregated / total) * 100) : 0,
+    },
     { stage: "Cleansed", count: 0, pct: 0 },
-    { stage: "Enriched", count: enriched, pct: total ? Math.round((enriched / total) * 100) : 0 },
-    { stage: "Ready", count: readyCount, pct: total ? Math.round((readyCount / total) * 100) : 0 },
+    {
+      stage: "Enriched",
+      count: enriched,
+      pct: total ? Math.round((enriched / total) * 100) : 0,
+    },
+    {
+      stage: "Ready",
+      count: readyCount,
+      pct: total ? Math.round((readyCount / total) * 100) : 0,
+    },
   ];
 
   const openRulesModal = async () => {
@@ -481,47 +578,49 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
           <p className="text-sm text-slate-500">
-            Your product data pipeline at a glance — aggregation,
-            cleansing, standardization, and enrichment.
+            Your product data pipeline at a glance — aggregation, cleansing,
+            standardization, and enrichment.
           </p>
         </div>
 
         <div className="flex flex-col items-end gap-2 ml-auto">
           <div className="flex flex-wrap items-center justify-end gap-2.5">
-          {isAdmin && availableUsers.length > 0 && (
-            <select
-              value={selectedUserId}
-              onChange={(e) => {
-                setSelectedUserId(e.target.value);
-                localStorage.setItem("impersonated_user_id", e.target.value);
-              }}
-              className="text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 bg-white text-slate-700 shadow-sm"
-            >
-              <option value="all">All Customers</option>
-              {availableUsers.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.full_name}
-                </option>
-              ))}
-            </select>
-          )}
-
-          <div className="inline-flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
-            {(["all", "today", "week", "month", "custom"] as Preset[]).map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => applyPreset(p)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-lg capitalize transition-colors ${
-                  preset === p
-                    ? "bg-indigo-600 text-white"
-                    : "text-slate-600 hover:bg-slate-50"
-                }`}
+            {isAdmin && availableUsers.length > 0 && (
+              <select
+                value={selectedUserId}
+                onChange={(e) => {
+                  setSelectedUserId(e.target.value);
+                  localStorage.setItem("impersonated_user_id", e.target.value);
+                }}
+                className="text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 bg-white text-slate-700 shadow-sm"
               >
-                {p === "all" ? "All Time" : p}
-              </button>
-            ))}
-          </div>
+                <option value="all">All Customers</option>
+                {availableUsers.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.full_name}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            <div className="inline-flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
+              {(["all", "today", "week", "month", "custom"] as Preset[]).map(
+                (p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => applyPreset(p)}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg capitalize transition-colors ${
+                      preset === p
+                        ? "bg-indigo-600 text-white"
+                        : "text-slate-600 hover:bg-slate-50"
+                    }`}
+                  >
+                    {p === "all" ? "All Time" : p}
+                  </button>
+                ),
+              )}
+            </div>
 
             <button
               type="button"
@@ -529,7 +628,9 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
               className="p-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 shadow-sm"
               title="Refresh dashboard"
             >
-              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw
+                className={`w-4 h-4 ${loading ? "animate-spin" : ""}`}
+              />
             </button>
           </div>
 
@@ -629,7 +730,9 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                         {a.unique_values ?? a.count ?? 0}
                       </td>
                       <td className="py-2.5 px-3 font-semibold text-indigo-600">
-                        {Array.isArray(a.uoms) && a.uoms.length > 0 ? a.uoms.join(", ") : "—"}
+                        {Array.isArray(a.uoms) && a.uoms.length > 0
+                          ? a.uoms.join(", ")
+                          : "—"}
                       </td>
                     </tr>
                   ))}
@@ -642,7 +745,10 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
         <div className="space-y-6 animate-pulse">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+              <div
+                key={i}
+                className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3"
+              >
                 <div className="flex items-center justify-between">
                   <div className="h-3 w-24 bg-slate-200 rounded" />
                   <div className="w-8 h-8 rounded-lg bg-slate-100" />
@@ -667,7 +773,10 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-56 space-y-4">
+              <div
+                key={i}
+                className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm h-56 space-y-4"
+              >
                 <div className="h-4 w-40 bg-slate-200 rounded" />
                 <div className="h-36 w-full bg-slate-100 rounded-xl" />
               </div>
@@ -694,12 +803,12 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                 {total.toLocaleString()}
               </div>
               <div className="text-[11px] font-semibold text-emerald-600 mt-1">
-                {totalDelta >= 0 ? `↑ +${totalDelta}` : `↓ ${totalDelta}`} vs prev
+                {totalDelta >= 0 ? `↑ +${totalDelta}` : `↓ ${totalDelta}`} vs
+                prev
               </div>
             </div>
 
             {KPI_CARDS_BY_MODE[activeMode].includes("aggregated") && (
-
               <div
                 onClick={() => onNavigate?.("aggregation", "completed")}
                 className="bg-gradient-to-br from-emerald-50/80 to-white rounded-2xl border border-emerald-100 p-4 shadow-sm cursor-pointer hover:border-emerald-300 transition-colors"
@@ -716,13 +825,13 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                   {aggregated.toLocaleString()}
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 mt-1">
-                  {total ? `${Math.round((aggregated / total) * 100)}%` : "0%"} of catalog
+                  {total ? `${Math.round((aggregated / total) * 100)}%` : "0%"}{" "}
+                  of catalog
                 </div>
               </div>
             )}
 
             {KPI_CARDS_BY_MODE[activeMode].includes("cleansed") && (
-
               <div
                 onClick={() => onNavigate?.("cleaning", "all")}
                 className="bg-gradient-to-br from-cyan-50/80 to-white rounded-2xl border border-cyan-100 p-4 shadow-sm cursor-pointer hover:border-cyan-300 transition-colors"
@@ -736,7 +845,9 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                   </div>
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
-                  {(stages.find((s: any) => s.stage === "Cleansed")?.count ?? 0).toLocaleString()}
+                  {(
+                    stages.find((s: any) => s.stage === "Cleansed")?.count ?? 0
+                  ).toLocaleString()}
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 mt-1">
                   {total
@@ -748,7 +859,6 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
             )}
 
             {KPI_CARDS_BY_MODE[activeMode].includes("enriched") && (
-
               <div
                 onClick={() => onNavigate?.("enrichment", "all")}
                 className="bg-gradient-to-br from-purple-50/80 to-white rounded-2xl border border-purple-100 p-4 shadow-sm cursor-pointer hover:border-purple-300 transition-colors"
@@ -763,7 +873,8 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                 </div>
                 <div className="text-2xl font-extrabold text-slate-900 mt-2">
                   {(activeMode === "enrichment"
-                    ? (stages.find((s: any) => s.stage === "Enriched")?.count ?? enriched)
+                    ? (stages.find((s: any) => s.stage === "Enriched")?.count ??
+                      enriched)
                     : enriched
                   ).toLocaleString()}
                 </div>
@@ -771,18 +882,18 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                   {total
                     ? `${Math.round(
                         ((activeMode === "enrichment"
-                          ? (stages.find((s: any) => s.stage === "Enriched")?.count ?? enriched)
+                          ? (stages.find((s: any) => s.stage === "Enriched")
+                              ?.count ?? enriched)
                           : enriched) /
                           total) *
-                          100
+                          100,
                       )}%`
                     : "0%"}{" "}
                   enriched
                 </div>
               </div>
             )}
-           {KPI_CARDS_BY_MODE[activeMode].includes("cleaned") && (
-
+            {KPI_CARDS_BY_MODE[activeMode].includes("cleaned") && (
               <div
                 onClick={() => onNavigate?.("cleaning", "all")}
                 className="bg-gradient-to-br from-purple-50/80 to-white rounded-2xl border border-purple-100 p-4 shadow-sm cursor-pointer hover:border-purple-300 transition-colors"
@@ -799,7 +910,8 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                   {cleansed.toLocaleString()}
                 </div>
                 <div className="text-[11px] font-semibold text-slate-500 mt-1">
-                  {total ? `${Math.round((cleansed / total) * 100)}%` : "0%"} cleansed
+                  {total ? `${Math.round((cleansed / total) * 100)}%` : "0%"}{" "}
+                  cleansed
                 </div>
               </div>
             )}
@@ -819,7 +931,10 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                   : `${avgHealth}%`}
               </div>
               <div className="text-[11px] font-semibold text-emerald-600 mt-1">
-                {healthDeltaPp >= 0 ? `↑ +${healthDeltaPp}` : `↓ ${healthDeltaPp}`} pp
+                {healthDeltaPp >= 0
+                  ? `↑ +${healthDeltaPp}`
+                  : `↓ ${healthDeltaPp}`}{" "}
+                pp
               </div>
             </div>
 
@@ -838,7 +953,8 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                   : "0%"}
               </div>
               <div className="text-[11px] font-semibold text-slate-500 mt-1">
-                {totalBrands.toLocaleString()} brands • {categoryFlow.length} categories
+                {totalBrands.toLocaleString()} brands • {categoryFlow.length}{" "}
+                categories
               </div>
             </div>
 
@@ -863,45 +979,69 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
           {/* Product Data Processing Pipeline + Conversion Summary */}
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <div className="lg:col-span-8 space-y-3">
+              <div className="lg:col-span-7 space-y-3">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-bold text-slate-900">
                     Product Data Processing Pipeline
                   </h3>
-                 
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                   {stages
-  .filter((st: any) => PIPELINE_STAGES_BY_MODE[activeMode]?.includes(st.stage))
-  .map((st, idx, arr) => {
-                    const stageThemes = [
-                      { box: "border-slate-200 from-slate-50 to-white", pct: "text-slate-600" },
-                      { box: "border-blue-100 from-blue-50/80 to-white", pct: "text-blue-600" },
-                      { box: "border-purple-100 from-purple-50/80 to-white", pct: "text-purple-600" },
-                      { box: "border-violet-100 from-violet-50/80 to-white", pct: "text-violet-600" },
-                      { box: "border-fuchsia-100 from-fuchsia-50/80 to-white", pct: "text-fuchsia-600" },
-                      { box: "border-emerald-100 from-emerald-50/80 to-white", pct: "text-emerald-600" },
-                    ];
-                    const theme = stageThemes[idx % stageThemes.length];
-                    return (
-                    <div
-                      key={st.stage}
-                      className={`rounded-xl border ${theme.box} bg-gradient-to-br p-3 text-center relative`}
-                    >
-                      <div className="text-[11px] font-semibold text-slate-600">
-                        {st.stage}
-                      </div>
-                      <div className="text-lg font-extrabold text-slate-900 mt-1">
-                        {st.count.toLocaleString()}
-                      </div>
-                      <div className={`text-[10px] font-semibold ${theme.pct}`}>
-                        {total ? `${Math.round((st.count / total) * 100)}%` : "0%"}
-                      </div>
-                      {idx < arr.length - 1 && (
-                        <ArrowRight className="hidden sm:block w-3.5 h-3.5 text-indigo-300 absolute -right-2.5 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full" />
-                      )}
-                    </div>
-                  );})}
+                    .filter((st: any) =>
+                      PIPELINE_STAGES_BY_MODE[activeMode]?.includes(st.stage),
+                    )
+                    .map((st, idx, arr) => {
+                      const stageThemes = [
+                        {
+                          box: "border-slate-200 from-slate-50 to-white",
+                          pct: "text-slate-600",
+                        },
+                        {
+                          box: "border-blue-100 from-blue-50/80 to-white",
+                          pct: "text-blue-600",
+                        },
+                        {
+                          box: "border-purple-100 from-purple-50/80 to-white",
+                          pct: "text-purple-600",
+                        },
+                        {
+                          box: "border-violet-100 from-violet-50/80 to-white",
+                          pct: "text-violet-600",
+                        },
+                        {
+                          box: "border-fuchsia-100 from-fuchsia-50/80 to-white",
+                          pct: "text-fuchsia-600",
+                        },
+                        {
+                          box: "border-emerald-100 from-emerald-50/80 to-white",
+                          pct: "text-emerald-600",
+                        },
+                      ];
+                      const theme = stageThemes[idx % stageThemes.length];
+                      return (
+                        <div
+                          key={st.stage}
+                          className={`rounded-xl border ${theme.box} bg-gradient-to-br p-3 text-center relative`}
+                        >
+                          <div className="text-[11px] font-semibold text-slate-600">
+                            {st.stage}
+                          </div>
+                          <div className="text-lg font-extrabold text-slate-900 mt-1">
+                            {st.count.toLocaleString()}
+                          </div>
+                          <div
+                            className={`text-[10px] font-semibold ${theme.pct}`}
+                          >
+                            {total
+                              ? `${Math.round((st.count / total) * 100)}%`
+                              : "0%"}
+                          </div>
+                          {idx < arr.length - 1 && (
+                            <ArrowRight className="hidden sm:block w-3.5 h-3.5 text-indigo-300 absolute -right-2.5 top-1/2 -translate-y-1/2 z-10 bg-white rounded-full" />
+                          )}
+                        </div>
+                      );
+                    })}
                 </div>
               </div>
 
@@ -914,13 +1054,19 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                     ? [
                         {
                           label: "Identified → Aggregated",
-                          pct: total ? Math.round((aggregated / total) * 100) : 0,
+                          pct: total
+                            ? Math.round((aggregated / total) * 100)
+                            : 0,
                         },
                         {
                           label: "Aggregated → Enriched",
                           pct: aggregated
                             ? Math.round(
-                                ((stages.find((s: any) => s.stage === "Enriched")?.count ?? enriched) / aggregated) * 100
+                                ((stages.find(
+                                  (s: any) => s.stage === "Enriched",
+                                )?.count ?? enriched) /
+                                  aggregated) *
+                                  100,
                               )
                             : 0,
                         },
@@ -930,7 +1076,10 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                     label: "Catalog → Ready",
                     pct: total
                       ? Math.round(
-                          ((stages.find((s: any) => s.stage === "Ready")?.count ?? readyCount) / total) * 100
+                          ((stages.find((s: any) => s.stage === "Ready")
+                            ?.count ?? readyCount) /
+                            total) *
+                            100,
                         )
                       : 0,
                   },
@@ -961,7 +1110,8 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
               </h3>
               {qualityBuckets.length === 0 ? (
                 <div className="py-12 text-center text-xs text-slate-400 bg-slate-50 rounded-xl">
-                  Assess products with the Quality Engine to populate distribution.
+                  Assess products with the Quality Engine to populate
+                  distribution.
                 </div>
               ) : (
                 <div className="grid grid-cols-2 items-center gap-2">
@@ -989,15 +1139,23 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                   </div>
                   <div className="space-y-2 text-xs">
                     {qualityBuckets.map((b, i) => (
-                      <div key={b.name} className="flex items-center justify-between">
+                      <div
+                        key={b.name}
+                        className="flex items-center justify-between"
+                      >
                         <span className="flex items-center gap-1.5 text-slate-600">
                           <span
                             className="w-2.5 h-2.5 rounded-full"
-                            style={{ backgroundColor: DONUT_COLORS[i % DONUT_COLORS.length] }}
+                            style={{
+                              backgroundColor:
+                                DONUT_COLORS[i % DONUT_COLORS.length],
+                            }}
                           />
                           {b.name}
                         </span>
-                        <span className="font-bold text-slate-900">{b.value}</span>
+                        <span className="font-bold text-slate-900">
+                          {b.value}
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -1018,18 +1176,26 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                 <div className="h-44">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={timeline}>
-                      <XAxis dataKey="period" tickFormatter={formatChartDate} tick={{ fontSize: 10 }} />
+                      <XAxis
+                        dataKey="period"
+                        tickFormatter={formatChartDate}
+                        tick={{ fontSize: 10 }}
+                      />
                       <YAxis tick={{ fontSize: 10 }} domain={[0, 100]} />
                       <Tooltip
                         content={({ active, payload, label }) => {
                           if (!active || !payload?.length) return null;
                           const pt = payload[0]?.payload as any;
-                          const cnt = pt?.totalProducts ?? pt?.aggregatedProducts ?? 0;
+                          const cnt =
+                            pt?.totalProducts ?? pt?.aggregatedProducts ?? 0;
                           return (
                             <div className="bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-md text-xs">
-                              <div className="font-bold text-slate-800">{formatChartDate(String(label ?? ""))}</div>
+                              <div className="font-bold text-slate-800">
+                                {formatChartDate(String(label ?? ""))}
+                              </div>
                               <div className="text-emerald-600 font-semibold mt-0.5">
-                                Quality Score: {payload[0]?.value ?? 0}% ({cnt.toLocaleString()} products)
+                                Quality Score: {payload[0]?.value ?? 0}% (
+                                {cnt.toLocaleString()} products)
                               </div>
                             </div>
                           );
@@ -1062,9 +1228,17 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                 <div className="h-44">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={timeline}>
-                      <XAxis dataKey="period" tickFormatter={formatChartDate} tick={{ fontSize: 10 }} />
+                      <XAxis
+                        dataKey="period"
+                        tickFormatter={formatChartDate}
+                        tick={{ fontSize: 10 }}
+                      />
                       <YAxis tick={{ fontSize: 10 }} />
-                      <Tooltip labelFormatter={(val: any) => formatChartDate(String(val ?? ""))} />
+                      <Tooltip
+                        labelFormatter={(val: any) =>
+                          formatChartDate(String(val ?? ""))
+                        }
+                      />
                       <Line
                         type="monotone"
                         dataKey="aggregatedProducts"
@@ -1169,33 +1343,45 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                   AI Enrichment Overview
                 </h3>
                 <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-[11px] font-bold shadow-sm">
-                  {enrichmentCleansing?.ai_enrichment.enrichment_success_rate ?? 0}%
+                  {enrichmentCleansing?.ai_enrichment.enrichment_success_rate ??
+                    0}
+                  %
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 {[
                   {
                     label: "Attributes Enriched",
-                    value: enrichmentCleansing?.ai_enrichment.attributes_enriched ?? 0,
+                    value:
+                      enrichmentCleansing?.ai_enrichment.attributes_enriched ??
+                      0,
                   },
                   {
                     label: "Missing Filled",
-                    value: enrichmentCleansing?.ai_enrichment.missing_attributes_filled ?? 0,
+                    value:
+                      enrichmentCleansing?.ai_enrichment
+                        .missing_attributes_filled ?? 0,
                   },
                   {
                     label: "Descriptions Enhanced",
-                    value: enrichmentCleansing?.ai_enrichment.descriptions_enhanced ?? 0,
+                    value:
+                      enrichmentCleansing?.ai_enrichment
+                        .descriptions_enhanced ?? 0,
                   },
                   {
                     label: "Categories Assigned",
-                    value: enrichmentCleansing?.ai_enrichment.categories_assigned ?? 0,
+                    value:
+                      enrichmentCleansing?.ai_enrichment.categories_assigned ??
+                      0,
                   },
                 ].map((item) => (
                   <div
                     key={item.label}
                     className="rounded-xl border border-indigo-100 bg-gradient-to-br from-indigo-50/70 to-purple-50/70 p-2.5"
                   >
-                    <div className="text-[10px] text-slate-500">{item.label}</div>
+                    <div className="text-[10px] text-slate-500">
+                      {item.label}
+                    </div>
                     <div className="text-base font-extrabold text-slate-900 mt-0.5">
                       {item.value.toLocaleString()}
                     </div>
@@ -1207,7 +1393,6 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
 
           {/* 3-Column Quality & Cleansing Row: DQS Scorecard + Product Readiness + Data Cleansing & Deduplication */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
             {/* Data Quality Scorecard */}
             <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
@@ -1239,16 +1424,32 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
               )}
               {!scorecard || scorecard.total_assessed === 0 ? (
                 <p className="text-xs text-slate-400 py-8 text-center">
-                  Newly processed products will populate the 5-dimension scorecard.
+                  Newly processed products will populate the 5-dimension
+                  scorecard.
                 </p>
               ) : (
                 <div className="space-y-2">
                   {[
-                    { label: "Completeness (30%)", val: scorecard.dimensions.completeness },
-                    { label: "Validity (25%)", val: scorecard.dimensions.validity },
-                    { label: "Accuracy / Source (20%)", val: scorecard.dimensions.accuracy_confidence },
-                    { label: "Consistency (15%)", val: scorecard.dimensions.consistency },
-                    { label: "Uniqueness (10%)", val: scorecard.dimensions.uniqueness },
+                    {
+                      label: "Completeness (30%)",
+                      val: scorecard.dimensions.completeness,
+                    },
+                    {
+                      label: "Validity (25%)",
+                      val: scorecard.dimensions.validity,
+                    },
+                    {
+                      label: "Accuracy / Source (20%)",
+                      val: scorecard.dimensions.accuracy_confidence,
+                    },
+                    {
+                      label: "Consistency (15%)",
+                      val: scorecard.dimensions.consistency,
+                    },
+                    {
+                      label: "Uniqueness (10%)",
+                      val: scorecard.dimensions.uniqueness,
+                    },
                   ].map((d) => (
                     <div key={d.label}>
                       <div className="flex justify-between text-[11px] mb-0.5">
@@ -1279,21 +1480,29 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
               <div className="space-y-1.5 text-xs">
                 <div className="flex justify-between p-2 rounded-lg bg-emerald-50 text-emerald-800">
                   <span>Ready (90–100)</span>
-                  <span className="font-bold">{scorecard?.ready_count ?? 0}</span>
+                  <span className="font-bold">
+                    {scorecard?.ready_count ?? 0}
+                  </span>
                 </div>
                 <div className="flex justify-between p-2 rounded-lg bg-blue-50 text-blue-800">
                   <span>Almost Ready (75–89)</span>
-                  <span className="font-bold">{scorecard?.almost_ready_count ?? 0}</span>
+                  <span className="font-bold">
+                    {scorecard?.almost_ready_count ?? 0}
+                  </span>
                 </div>
                 <div className="flex justify-between p-2 rounded-lg bg-amber-50 text-amber-800">
                   <span>Needs Improvement</span>
-                  <span className="font-bold">{scorecard?.needs_improvement_count ?? 0}</span>
+                  <span className="font-bold">
+                    {scorecard?.needs_improvement_count ?? 0}
+                  </span>
                 </div>
                 <div className="flex justify-between p-2 rounded-lg bg-rose-50 text-rose-800 border border-rose-200">
                   <span className="font-semibold flex items-center gap-1">
                     <AlertOctagon className="w-3.5 h-3.5" /> BLOCKED
                   </span>
-                  <span className="font-bold">{scorecard?.blocked_count ?? 0}</span>
+                  <span className="font-bold">
+                    {scorecard?.blocked_count ?? 0}
+                  </span>
                 </div>
               </div>
             </div>
@@ -1307,23 +1516,31 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                 {[
                   {
                     label: "Duplicates Detected",
-                    value: enrichmentCleansing?.cleansing_dedup.duplicates_detected ?? 0,
+                    value:
+                      enrichmentCleansing?.cleansing_dedup
+                        .duplicates_detected ?? 0,
                   },
                   {
                     label: "Duplicates Removed",
-                    value: enrichmentCleansing?.cleansing_dedup.duplicates_removed ?? 0,
+                    value:
+                      enrichmentCleansing?.cleansing_dedup.duplicates_removed ??
+                      0,
                   },
-                 
+
                   {
                     label: "Data Issues Resolved",
-                    value: enrichmentCleansing?.cleansing_dedup.data_issues_resolved ?? 0,
+                    value:
+                      enrichmentCleansing?.cleansing_dedup
+                        .data_issues_resolved ?? 0,
                   },
                 ].map((item) => (
                   <div
                     key={item.label}
                     className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200"
                   >
-                    <span className="text-slate-600 font-medium">{item.label}</span>
+                    <span className="text-slate-600 font-medium">
+                      {item.label}
+                    </span>
                     <span className="font-extrabold text-slate-900">
                       {item.value.toLocaleString()}
                     </span>
@@ -1361,7 +1578,9 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                       <PieChart>
                         <Pie
                           data={topCategories.map((c: any) => ({
-                            name: String(c.category).split(">").pop()?.trim() || "Unknown",
+                            name:
+                              String(c.category).split(">").pop()?.trim() ||
+                              "Unknown",
                             value: c.totalProducts ?? c.count ?? 0,
                           }))}
                           dataKey="value"
@@ -1384,7 +1603,9 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                   <div className="space-y-1.5 text-xs">
                     {topCategories.map((c: any, i: number) => {
                       const catCount = c.totalProducts ?? c.count ?? 0;
-                      const catName = String(c.category).split(">").pop()?.trim() || "Unknown";
+                      const catName =
+                        String(c.category).split(">").pop()?.trim() ||
+                        "Unknown";
                       return (
                         <button
                           type="button"
@@ -1395,7 +1616,10 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                           <span className="flex items-center gap-1.5 text-slate-600 group-hover:text-indigo-700 truncate max-w-[115px]">
                             <span
                               className="w-2.5 h-2.5 rounded-full shrink-0"
-                              style={{ backgroundColor: BRAND_COLORS[i % BRAND_COLORS.length] }}
+                              style={{
+                                backgroundColor:
+                                  BRAND_COLORS[i % BRAND_COLORS.length],
+                              }}
                             />
                             {catName}
                           </span>
@@ -1465,7 +1689,10 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                         <span className="flex items-center gap-1.5 text-slate-600 group-hover:text-indigo-700 truncate max-w-[115px]">
                           <span
                             className="w-2.5 h-2.5 rounded-full shrink-0"
-                            style={{ backgroundColor: BRAND_COLORS[i % BRAND_COLORS.length] }}
+                            style={{
+                              backgroundColor:
+                                BRAND_COLORS[i % BRAND_COLORS.length],
+                            }}
                           />
                           {b.name}
                         </span>
@@ -1539,8 +1766,10 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                           {job.project_name}
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          {job.successful}/{job.total_products} ok • {job.failed} failed
-                          {typeof job.duration_seconds === "number" && ` • ${job.duration_seconds}s`}
+                          {job.successful}/{job.total_products} ok •{" "}
+                          {job.failed} failed
+                          {typeof job.duration_seconds === "number" &&
+                            ` • ${job.duration_seconds}s`}
                         </div>
                         {job.error_message && (
                           <div className="text-[10px] text-rose-600 truncate flex items-center gap-1">
@@ -1571,7 +1800,9 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
 
             {/* Recent Activity */}
             <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-              <h3 className="text-sm font-bold text-slate-900">Recent Activity</h3>
+              <h3 className="text-sm font-bold text-slate-900">
+                Recent Activity
+              </h3>
               {recentActivity.length === 0 ? (
                 <p className="text-xs text-slate-400 py-8 text-center">
                   No recent activity.
@@ -1584,10 +1815,15 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                       className="p-2.5 rounded-xl border border-slate-100 bg-slate-50/50 flex items-center justify-between gap-2"
                     >
                       <span className="text-slate-700 truncate">
-                        {act.message || act.title || act.product_name || "Pipeline update"}
+                        {act.message ||
+                          act.title ||
+                          act.product_name ||
+                          "Pipeline update"}
                       </span>
                       <span className="text-[10px] text-slate-400 shrink-0">
-                        {act.timestamp ? new Date(act.timestamp).toLocaleTimeString() : ""}
+                        {act.timestamp
+                          ? new Date(act.timestamp).toLocaleTimeString()
+                          : ""}
                       </span>
                     </div>
                   ))}
@@ -1613,7 +1849,9 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                   const proj = projectsOverview.find((p: any) => p.id === id);
                   const op = (proj?.operation_mode || "sources").toLowerCase();
                   const tab =
-                    op === "aggregation" || op === "cleaning" || op === "enrichment"
+                    op === "aggregation" ||
+                    op === "cleaning" ||
+                    op === "enrichment"
                       ? op
                       : "sources";
                   onNavigateToProject?.(tab, id);
@@ -1622,7 +1860,9 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                   const proj = projectsOverview.find((p: any) => p.id === id);
                   const op = (proj?.operation_mode || "sources").toLowerCase();
                   const tab =
-                    op === "aggregation" || op === "cleaning" || op === "enrichment"
+                    op === "aggregation" ||
+                    op === "cleaning" ||
+                    op === "enrichment"
                       ? op
                       : "sources";
                   onNavigateToProject?.(tab, id);
@@ -1673,12 +1913,17 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                         if (label) {
                           setViewAllType(null);
                           if (isBrand) handleBrandClick(label);
-                          else handleCategoryClick(String(label).split(">").pop()?.trim() || label);
+                          else
+                            handleCategoryClick(
+                              String(label).split(">").pop()?.trim() || label,
+                            );
                         }
                       }}
                       className="p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs cursor-pointer hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors"
                     >
-                      <span className="font-semibold text-slate-800">{label}</span>
+                      <span className="font-semibold text-slate-800">
+                        {label}
+                      </span>
                       <span className="flex items-center gap-1.5">
                         <span className="px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-bold">
                           {r.count}
@@ -1703,7 +1948,9 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                   {selectedBrand} — Products
                 </h3>
                 <p className="text-xs text-slate-500">
-                  {brandProductsLoading ? "Loading..." : `${brandProducts.length} product(s)`}
+                  {brandProductsLoading
+                    ? "Loading..."
+                    : `${brandProducts.length} product(s)`}
                 </p>
               </div>
               <button
@@ -1747,10 +1994,14 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                           {p.taxonomy || p.category_1 || "—"}
                         </td>
                         <td className="py-2 px-3 font-semibold text-indigo-600">
-                          {p.completeness_score != null ? `${Math.round(p.completeness_score)}%` : "—"}
+                          {p.completeness_score != null
+                            ? `${Math.round(p.completeness_score)}%`
+                            : "—"}
                         </td>
                         <td className="py-2 px-3 font-semibold text-emerald-600">
-                          {p.data_quality_score != null ? `${Math.round(p.data_quality_score)}%` : "—"}
+                          {p.data_quality_score != null
+                            ? `${Math.round(p.data_quality_score)}%`
+                            : "—"}
                         </td>
                       </tr>
                     ))}
