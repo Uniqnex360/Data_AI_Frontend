@@ -176,6 +176,8 @@ async getProjectsOverview(params?: {
     start_date?: string;
     end_date?: string;
     user_id?: string;
+    mode?: string;
+  date_field?: string;
   }) {
     try {
       const { data } = await api.get("/dashboard/source-intelligence", { params });
@@ -205,6 +207,9 @@ async getProjectsOverview(params?: {
   async getEnrichmentCleansingOverview(params?: {
     project_id?: string;
     user_id?: string;
+    start_date?: string;
+  end_date?: string;
+  mode?: string;
   }) {
     try {
       const { data } = await api.get("/dashboard/enrichment-cleansing-overview", {

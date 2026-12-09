@@ -396,7 +396,7 @@ export default function DashboardTab({
         }),
         dashboardService.getEnrichmentCleansingOverview({
           project_id: projectId,
-          user_id: uid,
+         ...baseParams,
         }),
       ]);
 
