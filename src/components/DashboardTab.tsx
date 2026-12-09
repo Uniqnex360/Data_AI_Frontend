@@ -98,7 +98,21 @@ const shiftRangeBack = (startYmd: string, endYmd: string) => {
 
 const DONUT_COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#ef4444"];
 const BRAND_COLORS = ["#4f46e5", "#8b5cf6", "#06b6d4", "#f59e0b", "#ec4899"];
+const KPI_CARDS_BY_MODE: Record<DashboardMode, string[]> = {
+  overview:    ["total", "aggregated", "enriched", "cleaned"],
+  aggregation: ["total", "aggregated"],
+  cleaning:    ["total", "cleansed", "cleaned"],
+  enrichment:  ["total", "enriched"],
+  attributes:  [],
+};
 
+const PIPELINE_STAGES_BY_MODE: Record<DashboardMode, string[]> = {
+  overview:    ["Identified", "Aggregated", "Cleansed", "Standardized", "Enriched", "Ready"],
+  aggregation: ["Identified", "Aggregated"],
+  cleaning:    ["Identified", "Cleansed", "Standardized"],
+  enrichment:  ["Identified", "Enriched", "Ready"],
+  attributes:  ["Identified", "Aggregated", "Cleansed", "Standardized", "Enriched", "Ready"],
+};
 export default function DashboardTab({ projectId, onNavigate, onNavigateToProject }: Props) {
   const { user: loggedInUser } = useAuth();
   const isAdmin = loggedInUser?.role === "admin";
@@ -684,7 +698,8 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
               </div>
             </div>
 
-            {(activeMode === "overview" || activeMode === "aggregation") && (
+            {KPI_CARDS_BY_MODE[activeMode].includes("aggregated") && (
+
               <div
                 onClick={() => onNavigate?.("aggregation", "completed")}
                 className="bg-gradient-to-br from-emerald-50/80 to-white rounded-2xl border border-emerald-100 p-4 shadow-sm cursor-pointer hover:border-emerald-300 transition-colors"
@@ -706,7 +721,8 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
               </div>
             )}
 
-            {activeMode === "cleaning" && (
+            {KPI_CARDS_BY_MODE[activeMode].includes("cleansed") && (
+
               <div
                 onClick={() => onNavigate?.("cleaning", "all")}
                 className="bg-gradient-to-br from-cyan-50/80 to-white rounded-2xl border border-cyan-100 p-4 shadow-sm cursor-pointer hover:border-cyan-300 transition-colors"
@@ -731,7 +747,8 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
               </div>
             )}
 
-            {(activeMode === "overview" || activeMode === "enrichment") && (
+            {KPI_CARDS_BY_MODE[activeMode].includes("enriched") && (
+
               <div
                 onClick={() => onNavigate?.("enrichment", "all")}
                 className="bg-gradient-to-br from-purple-50/80 to-white rounded-2xl border border-purple-100 p-4 shadow-sm cursor-pointer hover:border-purple-300 transition-colors"
@@ -764,7 +781,8 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                 </div>
               </div>
             )}
-            {(activeMode === "overview" || activeMode === "cleaning") && (
+           {KPI_CARDS_BY_MODE[activeMode].includes("cleaned") && (
+
               <div
                 onClick={() => onNavigate?.("cleaning", "all")}
                 className="bg-gradient-to-br from-purple-50/80 to-white rounded-2xl border border-purple-100 p-4 shadow-sm cursor-pointer hover:border-purple-300 transition-colors"
@@ -854,12 +872,8 @@ export default function DashboardTab({ projectId, onNavigate, onNavigateToProjec
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                   {stages
-                    .filter((st: any) =>
-                      activeMode === "cleaning" || activeMode === "enrichment"
-                        ? st.stage !== "Aggregated"
-                        : true
-                    )
-                    .map((st, idx, arr) => {
+  .filter((st: any) => PIPELINE_STAGES_BY_MODE[activeMode]?.includes(st.stage))
+  .map((st, idx, arr) => {
                     const stageThemes = [
                       { box: "border-slate-200 from-slate-50 to-white", pct: "text-slate-600" },
                       { box: "border-blue-100 from-blue-50/80 to-white", pct: "text-blue-600" },
