@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { productService } from "../services/productService";
 import { projectService } from "../services/projectService";
+import { dashboardService } from "../services/dashboardService";
 import { notify } from "../lib/notifications";
 import type { Product } from "../types/database.types";
 import type {
@@ -47,6 +48,12 @@ export default function EnrichmentTab({
   initialFilter = "all",
   onNavigate,
 }: EnrichmentTabProps) {
+  const [uniqueProductCount, setUniqueProductCount] = useState<number | null>(null);
+  useEffect(() => {
+    dashboardService.getMetrics({ mode: "enrichment" }).then((m: any) => {
+      if (m?.totalProducts != null) setUniqueProductCount(m.totalProducts);
+    });
+  }, []);
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectsLoading, setProjectsLoading] = useState(false);
   const [selectedProjectId, setSelectedProjectId] = useState("");
@@ -1162,8 +1169,8 @@ useEffect(() => {
           <div className="flex items-center gap-4">
             <span className="text-sm font-semibold text-slate-900">
               {filteredProjects.length} Projects{" "}
-              {filteredProjects
-    .reduce((sum, p) => sum + (p.product_count ?? 0), 0)
+              {(uniqueProductCount ?? filteredProjects
+    .reduce((sum, p) => sum + (p.product_count ?? 0), 0))
     .toLocaleString()}{" "}
   Products
             </span>

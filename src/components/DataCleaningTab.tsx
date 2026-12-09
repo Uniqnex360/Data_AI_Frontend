@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { productService } from "../services/productService";
 import { projectService } from "../services/projectService";
+import { dashboardService } from "../services/dashboardService";
 import { notify } from "../lib/notifications";
 import { Product, Project } from "../types/business-rules.types.ts";
 import { cleansingService } from "../services/cleansingService";
@@ -249,6 +250,12 @@ function AttrHeader({
   );
 }
 export default function DataCleaningTab() {
+  const [uniqueProductCount, setUniqueProductCount] = useState<number | null>(null);
+  useEffect(() => {
+    dashboardService.getMetrics({ mode: "cleaning" }).then((m: any) => {
+      if (m?.totalProducts != null) setUniqueProductCount(m.totalProducts);
+    });
+  }, []);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
   const [viewMode, setViewMode] = useState<
@@ -1979,8 +1986,8 @@ export default function DataCleaningTab() {
             <div className="flex items-center justify-end gap-4 text-xs text-slate-500">
               <span className="text-sm font-semibold text-slate-900">
                 {filteredProjects.length} Projects {" "}
-                {filteredProjects
-    .reduce((sum, p) => sum + (p.product_count ?? 0), 0)
+                {(uniqueProductCount ?? filteredProjects
+    .reduce((sum, p) => sum + (p.product_count ?? 0), 0))
     .toLocaleString()}{" "}
   Products
               </span>
