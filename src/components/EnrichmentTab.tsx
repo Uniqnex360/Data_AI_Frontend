@@ -1169,10 +1169,10 @@ useEffect(() => {
           <div className="flex items-center gap-4">
             <span className="text-sm font-semibold text-slate-900">
               {filteredProjects.length} Projects{" "}
-              {(uniqueProductCount ?? filteredProjects
-    .reduce((sum, p) => sum + (p.product_count ?? 0), 0))
-    .toLocaleString()}{" "}
-  Products
+              {filteredProjects
+                .reduce((sum, p) => sum + (p.product_count ?? 0), 0)
+                .toLocaleString()}{" "}
+              Products
             </span>
             {selectedProjectIds.size > 0 && (
               <span className="px-2 py-1 bg-blue-100 text-blue-700 text-xs rounded-full">
