@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { productService } from "../services/productService";
 import { projectService } from "../services/projectService";
-import { dashboardService } from "../services/dashboardService";
 import { notify } from "../lib/notifications";
 import { Product, Project } from "../types/business-rules.types.ts";
 import { cleansingService } from "../services/cleansingService";
@@ -250,12 +249,6 @@ function AttrHeader({
   );
 }
 export default function DataCleaningTab() {
-  const [uniqueProductCount, setUniqueProductCount] = useState<number | null>(null);
-  useEffect(() => {
-    dashboardService.getGlobalMetrics({ mode: "cleaning" }).then((m: any) => {
-      if (m?.totalProducts != null) setUniqueProductCount(m.totalProducts);
-    });
-  }, []);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(50);
   const [viewMode, setViewMode] = useState<

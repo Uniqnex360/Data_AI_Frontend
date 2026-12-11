@@ -33,7 +33,6 @@ import { useProjectFilters } from "../hooks/useProjectFilters.ts";
 import { formatValue } from "../utils/valueParser";
 import { useProductMovement } from "../hooks/useProductMovement";
 import { extractionService } from "../services/extractionService.ts";
-import { dashboardService } from "../services/dashboardService";
 import { ProjectStats } from "./ProjectStats";
 import { Pagination } from "./Pagination.tsx";
 import { getDashboardFilter } from "../utils/dashboardFilter.ts";
@@ -41,12 +40,6 @@ export default function AggregationTab({
   projectId,
   onNavigateToProject,
 }: AggregationTabProps) {
-  const [uniqueProductCount, setUniqueProductCount] = useState<number | null>(null);
-  useEffect(() => {
-    dashboardService.getGlobalMetrics({ mode: "aggregation" }).then((m: any) => {
-      if (m?.totalProducts != null) setUniqueProductCount(m.totalProducts);
-    });
-  }, []);
   const [projects, setProjects] = useState<Project[]>([]);
   const [projectsLoading, setProjectsLoading] = useState(false);
   // const [extractingPdf, setExtractingPdf] = useState<Set<string>>(new Set());
