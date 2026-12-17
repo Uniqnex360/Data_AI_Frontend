@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "../services/api";
+import api from "../lib/api";
 
 export function useProjectIdsByBrandCategory(brand?: string, category?: string) {
   const [matchingProjectIds, setMatchingProjectIds] = useState<Set<string> | null>(null);
