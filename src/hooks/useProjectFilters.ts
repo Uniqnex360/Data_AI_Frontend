@@ -8,11 +8,6 @@ export function useProjectFilters() {
 
   const loadProjectFilters = useCallback(async (projectId?: string,brand?:string,category?:string, workflowStage?: string) => {
     try {
-      if (!projectId) {
-      setAvailableBrands([]);
-      setAvailableCategories([]);
-      return;
-    }
       setFiltersLoading(true);
       const data = await productService.getProjectFilters(projectId,brand,category,workflowStage);
       setAvailableBrands(data.brands || []);
