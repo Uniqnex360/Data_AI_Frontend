@@ -34,6 +34,7 @@ import {
   getStatusBadge,
 } from "../utils/projectStatusColorizer";
 import { useProjectFilters } from "../hooks/useProjectFilters.ts";
+import { useProjectIdsByBrandCategory } from "../hooks/useProjectIdsByBrandCategory.ts";
 import { aggregationService } from "../services/aggregationService";
 import { formatValue } from "../utils/valueParser.tsx";
 import { useProductMovement } from "../hooks/useProductMovement.ts";
@@ -75,6 +76,10 @@ export default function EnrichmentTab({
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [brandFilter, setBrandFilter] = useState("");
+  const matchingProjectIds = useProjectIdsByBrandCategory(
+    brandFilter,
+    categoryFilter,
+  );
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedProjectIds, setSelectedProjectIds] = useState<Set<string>>(
     new Set(),
@@ -210,8 +215,11 @@ useEffect(() => {
           p.use_case?.toLowerCase().includes(q),
       );
     }
+    if (matchingProjectIds !== null) {
+      filtered = filtered.filter((p) => matchingProjectIds.has(p.id));
+    }
     return filtered;
-  }, [projects, selectedUseCase, selectedProjectId, statusFilter, searchQuery]);
+  }, [projects, selectedUseCase, selectedProjectId, statusFilter, searchQuery, matchingProjectIds]);
   const resetLocalFilters = useCallback(() => {
     setSearchQuery("");
     setStatusFilter("");

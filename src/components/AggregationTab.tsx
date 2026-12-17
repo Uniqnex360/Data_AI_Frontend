@@ -30,6 +30,7 @@ import {
 import { AggregationTabProps } from "../types/business-rules.types";
 import { getStatusBadge } from "../utils/projectStatusColorizer";
 import { useProjectFilters } from "../hooks/useProjectFilters.ts";
+import { useProjectIdsByBrandCategory } from "../hooks/useProjectIdsByBrandCategory.ts";
 import { formatValue } from "../utils/valueParser";
 import { useProductMovement } from "../hooks/useProductMovement";
 import { extractionService } from "../services/extractionService.ts";
@@ -81,6 +82,10 @@ export default function AggregationTab({
   const [statusFilter, setStatusFilter] = useState<Set<string>>(new Set());
   const [categoryFilter, setCategoryFilter] = useState("");
   const [brandFilter, setBrandFilter] = useState("");
+  const matchingProjectIds = useProjectIdsByBrandCategory(
+    brandFilter,
+    categoryFilter,
+  );
   const [aggregatingProjects, setAggregatingProjects] = useState<Set<string>>(
     new Set(),
   );
@@ -133,6 +138,9 @@ export default function AggregationTab({
           p.use_case?.toLowerCase().includes(q),
       );
     }
+    if (matchingProjectIds !== null) {
+      filtered = filtered.filter((p) => matchingProjectIds.has(p.id));
+    }
     return filtered;
   }, [
     projects,
@@ -141,6 +149,7 @@ export default function AggregationTab({
     aggregationTypeFilter,
     projectStatusFilter,
     projectSearch,
+    matchingProjectIds,
   ]);
   const paginatedProjects = useMemo(() => {
     const start = (projectsPage - 1) * PROJECTS_PER_PAGE;
