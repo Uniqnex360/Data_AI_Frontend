@@ -23,6 +23,7 @@ import { Product, Project } from "../types/business-rules.types.ts";
 import { cleansingService } from "../services/cleansingService";
 import { getStatusBadge } from "../utils/projectStatusColorizer";
 import { useProjectFilters } from "../hooks/useProjectFilters.ts";
+import { useProjectIdsByBrandCategory } from "../hooks/useProjectIdsByBrandCategory.ts";
 import { CleaningProductsOverview } from "./CleaningProductsOverview.tsx";
 import { Pagination } from "./Pagination.tsx";
 import { getDashboardFilter } from "../utils/dashboardFilter.ts";
@@ -307,7 +308,17 @@ export default function DataCleaningTab() {
   const [searchTerm, setSearchTerm] = useState("");
   const [projectsPage, setProjectsPage] = useState(1);
   const PROJECTS_PER_PAGE = 10;
-  const filteredProjects = projects;
+  const matchingProjectIds = useProjectIdsByBrandCategory(
+    brandFilter,
+    categoryFilter,
+  );
+  const filteredProjects = useMemo(
+    () =>
+      matchingProjectIds === null
+        ? projects
+        : projects.filter((p) => matchingProjectIds.has(p.id)),
+    [projects, matchingProjectIds],
+  );
   const [cleaningProjects, setCleaningProjects] = useState<Set<string>>(new Set());
 
   const [colSorts, setColSorts] = useState<ColSort[]>([]);
