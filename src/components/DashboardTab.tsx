@@ -1983,6 +1983,7 @@ const modeParam =
                       <th className="py-2 px-3">Product Name</th>
                       <th className="py-2 px-3">SKU / MPN</th>
                       <th className="py-2 px-3">Category</th>
+                      <th className="py-2 px-3">Project Name</th>
                       <th className="py-2 px-3">Completeness</th>
                       <th className="py-2 px-3">Quality</th>
                     </tr>
@@ -1999,6 +2000,9 @@ const modeParam =
                         <td className="py-2 px-3 text-slate-600">
                           {p.taxonomy || p.category_1 || "—"}
                         </td>
+                        <td className="py-2 px-3 text-slate-600">
+  {p.project_name || "—"}
+</td>
                         <td className="py-2 px-3 font-semibold text-indigo-600">
                           {p.completeness_score != null
                             ? `${Math.round(p.completeness_score)}%`
